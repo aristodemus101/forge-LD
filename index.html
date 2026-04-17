@@ -398,11 +398,40 @@
   }
   .assess-opt:hover{border-color:var(--molten);background:var(--bg-2)}
   .assess-opt.correct{border-color:var(--good);background:rgba(74,222,128,.08);color:var(--good)}
+  .assess-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.08);color:#9f1239}
   .assess-opt-key{
     width:26px;height:26px;border-radius:6px;border:1px solid var(--line);
     display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;flex-shrink:0;
   }
   .assess-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--ink-3)}
+
+  .assess-layout{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-bottom:16px}
+  .assess-side-card{padding:16px;border:1px solid var(--line-soft);border-radius:12px;background:linear-gradient(180deg,var(--bg-1),var(--bg-2));margin-bottom:12px}
+  .assess-side-card h3{font-family:'Fraunces',serif;font-size:20px;font-weight:500;margin-bottom:8px}
+  .assess-side-card p{font-size:12px;color:var(--ink-2);line-height:1.55;margin-bottom:10px}
+  .assess-skill-chip{
+    display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:8px;
+    border:1px solid var(--line-soft);background:var(--bg-1);padding:10px 12px;border-radius:8px;
+    font-size:12px;color:var(--ink-1);cursor:pointer;
+  }
+  .assess-skill-chip.active{border-color:rgba(255,107,26,.4);background:rgba(255,107,26,.07)}
+  .assess-level-map{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .assess-level-dot{
+    border:1px solid var(--line-soft);border-radius:8px;padding:10px;font-size:11px;text-align:center;
+    background:var(--bg-1);cursor:pointer;
+  }
+  .assess-level-dot.current{border-color:var(--molten);background:rgba(255,107,26,.08)}
+  .assess-level-dot.done{border-color:var(--good);background:rgba(74,222,128,.08)}
+  .assess-level-dot.locked{opacity:.5;cursor:not-allowed}
+  .assess-session-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .assess-pip{padding:4px 9px;border-radius:16px;border:1px solid var(--line-soft);font-size:11px;background:var(--bg-1)}
+  .assess-pip strong{color:var(--ink-0)}
+  .assess-q-progress{height:8px;background:var(--bg-3);border-radius:8px;overflow:hidden;margin-top:10px}
+  .assess-q-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--molten),var(--ember));transition:width .2s ease}
+  .skill-cov-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-bottom:8px;font-size:12px}
+  .skill-cov-bar{height:7px;background:var(--bg-3);border-radius:6px;overflow:hidden;grid-column:1 / -1}
+  .skill-cov-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--steel),var(--steel-2));transition:width .2s ease}
+  .assess-mini-note{font-size:11px;color:var(--ink-3);margin-top:6px}
 
   /* ------------------ RECENT ACTIVITY FEED ------------------ */
   .feed-item{
@@ -475,7 +504,7 @@
 
   @media(max-width:1100px){
     .kpi-grid, .grid-4{grid-template-columns:repeat(2,1fr)}
-    .grid-2, .grid-3, .quest-grid{grid-template-columns:1fr}
+    .grid-2, .grid-3, .quest-grid,.assess-layout{grid-template-columns:1fr}
     .tile-grid{grid-template-columns:1fr 1fr}
     .lvl-grid,.research-list{grid-template-columns:1fr}
     .badge-grid{grid-template-columns:repeat(4,1fr)}
@@ -906,43 +935,59 @@
 
     <!-- ========== ASSESSMENT ========== -->
     <div class="view" id="view-assessment">
-      <div class="crumbs">Forge <span>›</span> Assessments <span>›</span> Blast Furnace Mastery — Chapter 3</div>
+      <div class="crumbs">Forge <span>›</span> Assessments <span>›</span> Duolingo-style Skill Path</div>
       <div class="page-header">
         <div>
           <h1 class="page-title">Gamified <em>Assessment</em></h1>
-          <p class="page-sub">Adaptive, timed, scenario-based. Each question dynamically adjusts to your performance. Questions combine theory, judgment, and real plant data.</p>
+          <p class="page-sub">Level-based question journeys by skill. Progress through foundation to mastery with streaks, hearts, XP, and adaptive progression similar to modern language-learning apps.</p>
         </div>
         <div style="display:flex;gap:20px;align-items:center">
-          <div class="mini-stat" style="padding:10px 16px"><div class="mini-stat-val" style="font-size:22px">7 / 12</div><div class="mini-stat-lbl">Questions</div></div>
-          <div class="mini-stat" style="padding:10px 16px"><div class="mini-stat-val" style="font-size:22px;color:var(--good)">86%</div><div class="mini-stat-lbl">Accuracy</div></div>
-          <div class="mini-stat" style="padding:10px 16px"><div class="mini-stat-val" style="font-size:22px">🔥 4</div><div class="mini-stat-lbl">Streak</div></div>
+          <div class="mini-stat" style="padding:10px 16px"><div class="mini-stat-val" id="assessAnsweredCount" style="font-size:22px">0 / 36</div><div class="mini-stat-lbl">Questions</div></div>
+          <div class="mini-stat" style="padding:10px 16px"><div class="mini-stat-val" id="assessAccuracyPct" style="font-size:22px;color:var(--good)">0%</div><div class="mini-stat-lbl">Accuracy</div></div>
+          <div class="mini-stat" style="padding:10px 16px"><div class="mini-stat-val" id="assessStreakCount" style="font-size:22px">🔥 0</div><div class="mini-stat-lbl">Streak</div></div>
         </div>
       </div>
 
-      <div class="assess-card">
-        <div class="assess-head">
-          <div>
-            <div class="assess-q-num">QUESTION 08 · HIGH-STAKES SCENARIO · 250 XP</div>
-            <div class="assess-q">At 03:40 AM, BF-2 shows a 40°C drop in top-gas temperature with no charge deviation. The shift engineer asks you — the duty manager — what to do first. Choose the protocol-correct next move.</div>
+      <div class="assess-layout">
+        <div>
+          <div class="assess-side-card">
+            <h3>Skill Path</h3>
+            <p>Choose a competency and climb levels L1-L3. Each level has scenario questions grounded in industrial learning outcomes.</p>
+            <div id="assessSkillRail"></div>
           </div>
-          <div class="assess-timer">00:42</div>
+          <div class="assess-side-card">
+            <h3>Level Ladder</h3>
+            <div class="assess-level-map" id="assessLevelMap"></div>
+            <div class="assess-session-row">
+              <span class="assess-pip">XP: <strong id="assessXp">0</strong></span>
+              <span class="assess-pip">Hearts: <strong id="assessHearts">3</strong></span>
+              <span class="assess-pip">Skill: <strong id="assessSkillName">Operational Judgment</strong></span>
+            </div>
+          </div>
         </div>
 
-        <div class="assess-opts">
-          <div class="assess-opt"><div class="assess-opt-key">A</div>Immediately reduce blast volume by 15% and alert the stove operator.</div>
-          <div class="assess-opt correct"><div class="assess-opt-key">B</div>Verify instrumentation on the top-gas thermocouple before any action.</div>
-          <div class="assess-opt"><div class="assess-opt-key">C</div>Increase coke rate proactively to compensate for suspected chilling.</div>
-          <div class="assess-opt"><div class="assess-opt-key">D</div>Escalate directly to the plant head without intervening.</div>
-        </div>
-
-        <div class="assess-foot">
-          <div>
-            <span class="pill good">✓ Correct reasoning</span>
-            <span class="pill" style="margin-left:8px">Competency: <strong style="color:var(--ink-0);margin-left:4px">Operational Judgment</strong></span>
+        <div class="assess-card">
+          <div class="assess-head">
+            <div>
+              <div class="assess-q-num" id="assessQuestionMeta">QUESTION · SKILL · LEVEL · XP</div>
+              <div class="assess-q" id="assessQuestionText">Loading question...</div>
+              <div class="assess-q-progress"><span id="assessProgressBar" style="width:0%"></span></div>
+            </div>
+            <div class="assess-timer" id="assessTimer">00:45</div>
           </div>
-          <div style="display:flex;gap:10px">
-            <button class="btn">Explain my answer</button>
-            <button class="btn btn-primary">Next Question →</button>
+
+          <div class="assess-opts" id="assessOptions"></div>
+
+          <div class="assess-foot">
+            <div>
+              <span class="pill" id="assessFeedbackPill">Answer to continue</span>
+              <span class="pill" style="margin-left:8px">Competency: <strong id="assessCompetencyLabel" style="color:var(--ink-0);margin-left:4px">Operational Judgment</strong></span>
+              <div class="assess-mini-note" id="assessHint">Tip: keep streaks alive for bonus XP.</div>
+            </div>
+            <div style="display:flex;gap:10px">
+              <button class="btn" id="explainAssessmentBtn">Explain my answer</button>
+              <button class="btn btn-primary" id="nextAssessmentBtn">Next Question →</button>
+            </div>
           </div>
         </div>
       </div>
@@ -953,27 +998,11 @@
           <div class="chart-wrap short"><canvas id="diffChart"></canvas></div>
         </div>
         <div class="panel">
-          <div class="panel-header"><div class="panel-title">Competency <em>coverage</em></div><span class="panel-meta">This session</span></div>
-          <div style="padding:10px 0">
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Operational Judgment</span><span class="mono" style="color:var(--good)">4/4 ✓</span></div>
-            <div class="kpi-bar"><span style="width:100%;background:linear-gradient(90deg,var(--good),#22c55e)"></span></div>
-          </div>
-          <div style="padding:10px 0">
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Process Metallurgy</span><span class="mono" style="color:var(--ember)">2/3</span></div>
-            <div class="kpi-bar"><span style="width:66%"></span></div>
-          </div>
-          <div style="padding:10px 0">
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Safety Protocols</span><span class="mono" style="color:var(--good)">1/1 ✓</span></div>
-            <div class="kpi-bar"><span style="width:100%;background:linear-gradient(90deg,var(--good),#22c55e)"></span></div>
-          </div>
-          <div style="padding:10px 0">
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Data Interpretation</span><span class="mono" style="color:var(--ink-3)">0/2 (pending)</span></div>
-            <div class="kpi-bar"><span style="width:0%"></span></div>
-          </div>
-          <div style="padding:10px 0">
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Comms Under Pressure</span><span class="mono" style="color:var(--ink-3)">0/2 (pending)</span></div>
-            <div class="kpi-bar"><span style="width:0%"></span></div>
-          </div>
+          <div class="panel-header"><div class="panel-title">Skill <em>coverage</em></div><span class="panel-meta">Current run</span></div>
+          <div class="skill-cov-row"><span>Operational Judgment</span><span id="cov-operational-judgment">0%</span><div class="skill-cov-bar"><span id="covbar-operational-judgment" style="width:0%"></span></div></div>
+          <div class="skill-cov-row"><span>Process Metallurgy</span><span id="cov-process-metallurgy">0%</span><div class="skill-cov-bar"><span id="covbar-process-metallurgy" style="width:0%"></span></div></div>
+          <div class="skill-cov-row"><span>Safety Protocols</span><span id="cov-safety-protocols">0%</span><div class="skill-cov-bar"><span id="covbar-safety-protocols" style="width:0%"></span></div></div>
+          <div class="skill-cov-row"><span>Data Interpretation</span><span id="cov-data-interpretation">0%</span><div class="skill-cov-bar"><span id="covbar-data-interpretation" style="width:0%"></span></div></div>
         </div>
         <div class="panel">
           <div class="panel-header"><div class="panel-title">Peer <em>benchmark</em></div><span class="panel-meta">Your cohort</span></div>
@@ -1469,6 +1498,291 @@ const drawerTitle = document.getElementById('drawerTitle');
 const drawerBody = document.getElementById('drawerBody');
 const actionToast = document.getElementById('actionToast');
 
+const assessmentProgram = {
+  skills:[
+    {
+      id:'operational-judgment',
+      name:'Operational Judgment',
+      levels:[
+        {level:1, questions:[
+          {xp:120, prompt:'Shift handover reports pressure fluctuation with unchanged burden ratio. What is the best first action?', competency:'Operational Judgment', rationale:'Protocol-first validation prevents reactive process drift.', choices:[
+            {k:'A', text:'Increase oxygen enrichment immediately', correct:false},
+            {k:'B', text:'Validate sensor and control-room logs before intervention', correct:true},
+            {k:'C', text:'Stop the line for 30 minutes', correct:false},
+            {k:'D', text:'Escalate without local diagnosis', correct:false}
+          ]},
+          {xp:120, prompt:'A near-miss is logged at conveyor transfer. Which response is most aligned with safe operations?', competency:'Operational Judgment', rationale:'Containment and communication together reduce recurrence risk.', choices:[
+            {k:'A', text:'Record it later after shift close', correct:false},
+            {k:'B', text:'Isolate area, log incident, run quick team huddle', correct:true},
+            {k:'C', text:'Continue operations unless injury occurs', correct:false},
+            {k:'D', text:'Escalate to leadership only', correct:false}
+          ]},
+          {xp:140, prompt:'Throughput target conflicts with inspection checklist timing. What should you prioritize?', competency:'Operational Judgment', rationale:'Quality and safety gates are critical controls, not optional steps.', choices:[
+            {k:'A', text:'Skip checklist to recover output', correct:false},
+            {k:'B', text:'Run full checklist and rebalance shift tasks', correct:true},
+            {k:'C', text:'Delay checks to next day', correct:false},
+            {k:'D', text:'Randomly sample one checkpoint', correct:false}
+          ]}
+        ]},
+        {level:2, questions:[
+          {xp:180, prompt:'A furnace alert coincides with a network lag spike. How do you avoid false interventions?', competency:'Operational Judgment', rationale:'Cross-validation across process and IT telemetry avoids misdiagnosis.', choices:[
+            {k:'A', text:'Apply emergency adjustment immediately', correct:false},
+            {k:'B', text:'Cross-check historian data and on-field instruments first', correct:true},
+            {k:'C', text:'Disable alarms for this shift', correct:false},
+            {k:'D', text:'Ignore alert if output is stable', correct:false}
+          ]},
+          {xp:180, prompt:'A new operator misinterprets a trend line during peak load. What is best immediate action?', competency:'Operational Judgment', rationale:'Coach in context and confirm safe setpoints under supervision.', choices:[
+            {k:'A', text:'Reassign and remove operator access', correct:false},
+            {k:'B', text:'Guide decision with checklist and supervised correction', correct:true},
+            {k:'C', text:'Override silently and continue', correct:false},
+            {k:'D', text:'Pause all production training', correct:false}
+          ]},
+          {xp:220, prompt:'An upstream delay can be hidden by bypassing interlocks. What do you do?', competency:'Operational Judgment', rationale:'Interlocks are engineered safeguards and must not be bypassed.', choices:[
+            {k:'A', text:'Bypass once to hit today target', correct:false},
+            {k:'B', text:'Maintain interlocks and coordinate rescheduling', correct:true},
+            {k:'C', text:'Bypass with verbal approval only', correct:false},
+            {k:'D', text:'Turn off alarms temporarily', correct:false}
+          ]}
+        ]},
+        {level:3, questions:[
+          {xp:260, prompt:'During a compound incident, which leadership behavior best preserves decision quality?', competency:'Operational Judgment', rationale:'Structured triage and role clarity reduce cognitive overload.', choices:[
+            {k:'A', text:'Single-thread all decisions through one person', correct:false},
+            {k:'B', text:'Use triage board, assign owners, time-box decisions', correct:true},
+            {k:'C', text:'Wait for complete certainty before any action', correct:false},
+            {k:'D', text:'Delegate without status checkpoints', correct:false}
+          ]},
+          {xp:260, prompt:'Two plants report conflicting best practices. How do you choose a standard quickly?', competency:'Operational Judgment', rationale:'Evidence-based pilot and measurable criteria drive robust standardization.', choices:[
+            {k:'A', text:'Adopt whichever is newer', correct:false},
+            {k:'B', text:'Pilot both with shared metrics and adopt winner', correct:true},
+            {k:'C', text:'Let each plant continue independently', correct:false},
+            {k:'D', text:'Pick based on manager preference', correct:false}
+          ]},
+          {xp:300, prompt:'You must decide in 5 minutes under uncertainty. What framework is strongest?', competency:'Operational Judgment', rationale:'Risk-impact matrix with reversible steps supports rapid but safe execution.', choices:[
+            {k:'A', text:'Choose the fastest option by instinct only', correct:false},
+            {k:'B', text:'Apply risk-impact matrix and pick reversible first move', correct:true},
+            {k:'C', text:'Delay decision until full report arrives', correct:false},
+            {k:'D', text:'Escalate all decisions upwards', correct:false}
+          ]}
+        ]}
+      ]
+    },
+    {
+      id:'process-metallurgy',
+      name:'Process Metallurgy',
+      levels:[
+        {level:1, questions:[
+          {xp:120, prompt:'Which parameter most directly indicates potential slab surface defect risk?', competency:'Process Metallurgy', rationale:'Thermal stability and mold conditions strongly influence surface quality.', choices:[
+            {k:'A', text:'Cooling-water conductivity trend', correct:false},
+            {k:'B', text:'Mold level fluctuation and temperature variance', correct:true},
+            {k:'C', text:'Warehouse humidity', correct:false},
+            {k:'D', text:'Shift attendance', correct:false}
+          ]},
+          {xp:130, prompt:'A chemistry shift increases crack susceptibility. What immediate mitigation is best?', competency:'Process Metallurgy', rationale:'Process window tuning reduces defect propagation before full reset.', choices:[
+            {k:'A', text:'Increase casting speed aggressively', correct:false},
+            {k:'B', text:'Adjust cooling and reduce speed within spec range', correct:true},
+            {k:'C', text:'Ignore until next batch', correct:false},
+            {k:'D', text:'Skip quality sampling', correct:false}
+          ]},
+          {xp:140, prompt:'What is the best first response to rising inclusion count?', competency:'Process Metallurgy', rationale:'Root-cause checks in ladle practice and flow control are highest leverage.', choices:[
+            {k:'A', text:'Change packaging process', correct:false},
+            {k:'B', text:'Check ladle treatment and nozzle flow stability', correct:true},
+            {k:'C', text:'Increase line speed', correct:false},
+            {k:'D', text:'Reduce sampling frequency', correct:false}
+          ]}
+        ]},
+        {level:2, questions:[
+          {xp:180, prompt:'Defect map shows centerline segregation uptick. Which lever is most relevant?', competency:'Process Metallurgy', rationale:'Solidification behavior and thermal profile drive segregation intensity.', choices:[
+            {k:'A', text:'Change HR policies', correct:false},
+            {k:'B', text:'Tune superheat and soft reduction strategy', correct:true},
+            {k:'C', text:'Increase casting width randomly', correct:false},
+            {k:'D', text:'Skip microstructure checks', correct:false}
+          ]},
+          {xp:190, prompt:'A rolling anomaly appears only at high speed. What diagnostic sequence works best?', competency:'Process Metallurgy', rationale:'Controlled speed-down isolates speed-dependent process instability.', choices:[
+            {k:'A', text:'Replace all rollers instantly', correct:false},
+            {k:'B', text:'Run step-down speed test with temperature and force logs', correct:true},
+            {k:'C', text:'Ignore anomaly until shutdown', correct:false},
+            {k:'D', text:'Only inspect finished goods', correct:false}
+          ]},
+          {xp:220, prompt:'You need quick defect containment and yield protection. Best combined approach?', competency:'Process Metallurgy', rationale:'Containment plus parameter correction balances quality and throughput.', choices:[
+            {k:'A', text:'Stop all lines immediately', correct:false},
+            {k:'B', text:'Segregate affected lots and apply controlled parameter correction', correct:true},
+            {k:'C', text:'Ship and monitor customer feedback', correct:false},
+            {k:'D', text:'Retest only one sample', correct:false}
+          ]}
+        ]},
+        {level:3, questions:[
+          {xp:260, prompt:'How do you prove a metallurgy intervention really improved quality?', competency:'Process Metallurgy', rationale:'Before-after statistical validation avoids false positives.', choices:[
+            {k:'A', text:'Use anecdotal operator feedback only', correct:false},
+            {k:'B', text:'Run SPC comparison before/after across defect families', correct:true},
+            {k:'C', text:'Judge by one shift output', correct:false},
+            {k:'D', text:'Use only monthly summary', correct:false}
+          ]},
+          {xp:280, prompt:'A customer spec tightens unexpectedly. What is best short-term path?', competency:'Process Metallurgy', rationale:'Capability check and constrained trial enables rapid adaptation.', choices:[
+            {k:'A', text:'Reject new spec outright', correct:false},
+            {k:'B', text:'Run constrained pilot and validate capability indexes', correct:true},
+            {k:'C', text:'Increase output first, tune later', correct:false},
+            {k:'D', text:'Pause all QA steps', correct:false}
+          ]},
+          {xp:300, prompt:'Which method best transfers metallurgy learning across plants?', competency:'Process Metallurgy', rationale:'Codified playbooks plus train-the-trainer ensure repeatable transfer.', choices:[
+            {k:'A', text:'Share slides only', correct:false},
+            {k:'B', text:'Deploy playbook, simulation labs, and plant coaches', correct:true},
+            {k:'C', text:'Depend on informal chats', correct:false},
+            {k:'D', text:'Leave each site to self-learn', correct:false}
+          ]}
+        ]}
+      ]
+    },
+    {
+      id:'safety-protocols',
+      name:'Safety Protocols',
+      levels:[
+        {level:1, questions:[
+          {xp:120, prompt:'Before maintenance, what is the most critical first safety check?', competency:'Safety Protocols', rationale:'Energy isolation is foundational to maintenance safety.', choices:[
+            {k:'A', text:'Begin maintenance quickly to save time', correct:false},
+            {k:'B', text:'Verify lockout-tagout and zero-energy state', correct:true},
+            {k:'C', text:'Inform team after task completion', correct:false},
+            {k:'D', text:'Skip permit if experienced', correct:false}
+          ]},
+          {xp:130, prompt:'A contractor misses PPE once. What is correct response?', competency:'Safety Protocols', rationale:'Immediate correction and documented reinforcement reduce repeat incidents.', choices:[
+            {k:'A', text:'Ignore because no injury occurred', correct:false},
+            {k:'B', text:'Stop work, correct PPE, and log coaching event', correct:true},
+            {k:'C', text:'Issue warning only after shift', correct:false},
+            {k:'D', text:'Ban contractor permanently', correct:false}
+          ]},
+          {xp:140, prompt:'Near-miss reporting should happen when?', competency:'Safety Protocols', rationale:'Rapid reporting enables preventive action while context is fresh.', choices:[
+            {k:'A', text:'Only during monthly review', correct:false},
+            {k:'B', text:'Immediately with incident context and controls', correct:true},
+            {k:'C', text:'Only if supervisor asks', correct:false},
+            {k:'D', text:'After similar event repeats', correct:false}
+          ]}
+        ]},
+        {level:2, questions:[
+          {xp:180, prompt:'Hot-work permit is approved but gas readings drift. What now?', competency:'Safety Protocols', rationale:'Dynamic risk means permit validity depends on current readings.', choices:[
+            {k:'A', text:'Proceed since permit already signed', correct:false},
+            {k:'B', text:'Pause activity and revalidate permit conditions', correct:true},
+            {k:'C', text:'Move worksite without notice', correct:false},
+            {k:'D', text:'Ignore short spikes', correct:false}
+          ]},
+          {xp:190, prompt:'Which practice most improves safety culture maturity?', competency:'Safety Protocols', rationale:'Leader-led routines and learning loops shape culture more than posters.', choices:[
+            {k:'A', text:'Increase poster count', correct:false},
+            {k:'B', text:'Daily toolbox talks with action follow-up', correct:true},
+            {k:'C', text:'Run annual workshop only', correct:false},
+            {k:'D', text:'Focus only on penalties', correct:false}
+          ]},
+          {xp:220, prompt:'Multiple minor incidents emerge across teams. Best response?', competency:'Safety Protocols', rationale:'Pattern analysis and shared controls prevent systemic escalation.', choices:[
+            {k:'A', text:'Address each incident in isolation only', correct:false},
+            {k:'B', text:'Aggregate trends and deploy common corrective controls', correct:true},
+            {k:'C', text:'Wait for major incident', correct:false},
+            {k:'D', text:'Assign blame to one team', correct:false}
+          ]}
+        ]},
+        {level:3, questions:[
+          {xp:260, prompt:'How should safety be integrated with productivity planning?', competency:'Safety Protocols', rationale:'Embedded risk controls in planning prevent trade-off behavior.', choices:[
+            {k:'A', text:'Treat safety as post-plan audit', correct:false},
+            {k:'B', text:'Include safety gates in takt and resource planning', correct:true},
+            {k:'C', text:'Defer safety to supervisors only', correct:false},
+            {k:'D', text:'Exclude contractors from safety planning', correct:false}
+          ]},
+          {xp:280, prompt:'A severe weather alert affects yard operations. Decision?', competency:'Safety Protocols', rationale:'Predefined thresholds support decisive and consistent safety actions.', choices:[
+            {k:'A', text:'Continue until official shutdown order arrives', correct:false},
+            {k:'B', text:'Trigger weather protocol thresholds and controlled pause', correct:true},
+            {k:'C', text:'Leave each crew to decide', correct:false},
+            {k:'D', text:'Ignore if deliveries are late', correct:false}
+          ]},
+          {xp:300, prompt:'Which KPI set is strongest for safety learning performance?', competency:'Safety Protocols', rationale:'Leading + lagging indicators together provide balanced visibility.', choices:[
+            {k:'A', text:'Only lost-time injury rate', correct:false},
+            {k:'B', text:'Near-miss closure, audit quality, and incident severity mix', correct:true},
+            {k:'C', text:'Only training attendance', correct:false},
+            {k:'D', text:'Only PPE compliance snapshots', correct:false}
+          ]}
+        ]}
+      ]
+    },
+    {
+      id:'data-interpretation',
+      name:'Data Interpretation',
+      levels:[
+        {level:1, questions:[
+          {xp:120, prompt:'A KPI rose 12% week-on-week. What is the first analytic check?', competency:'Data Interpretation', rationale:'Context and denominator checks prevent misleading conclusions.', choices:[
+            {k:'A', text:'Declare sustained improvement', correct:false},
+            {k:'B', text:'Validate sample size, baseline, and seasonality', correct:true},
+            {k:'C', text:'Share externally immediately', correct:false},
+            {k:'D', text:'Ignore because it is positive', correct:false}
+          ]},
+          {xp:130, prompt:'Dashboard shows missing data in one shift. Best action?', competency:'Data Interpretation', rationale:'Data quality triage is needed before model or decision use.', choices:[
+            {k:'A', text:'Estimate values and continue', correct:false},
+            {k:'B', text:'Flag gap, diagnose source, and annotate analysis', correct:true},
+            {k:'C', text:'Drop that shift silently', correct:false},
+            {k:'D', text:'Blame operator without evidence', correct:false}
+          ]},
+          {xp:140, prompt:'Which chart is better for shift-level defect trend over time?', competency:'Data Interpretation', rationale:'Time-series line charts reveal trend continuity and shifts.', choices:[
+            {k:'A', text:'Pie chart', correct:false},
+            {k:'B', text:'Line chart with control limits', correct:true},
+            {k:'C', text:'Word cloud', correct:false},
+            {k:'D', text:'Scatter without axes labels', correct:false}
+          ]}
+        ]},
+        {level:2, questions:[
+          {xp:180, prompt:'Model flags anomalies after sensor replacement. What should you verify?', competency:'Data Interpretation', rationale:'Distribution shift after hardware changes can trigger false positives.', choices:[
+            {k:'A', text:'Ignore all anomalies for a month', correct:false},
+            {k:'B', text:'Check calibration and retrain threshold baselines', correct:true},
+            {k:'C', text:'Disable model permanently', correct:false},
+            {k:'D', text:'Escalate without verification', correct:false}
+          ]},
+          {xp:190, prompt:'Two KPIs diverge unexpectedly. Which method helps isolate root cause?', competency:'Data Interpretation', rationale:'Segmented cohort analysis helps identify hidden drivers.', choices:[
+            {k:'A', text:'Average both KPIs and move on', correct:false},
+            {k:'B', text:'Segment by line, shift, and product mix', correct:true},
+            {k:'C', text:'Use only latest day', correct:false},
+            {k:'D', text:'Remove outliers without rationale', correct:false}
+          ]},
+          {xp:220, prompt:'Best way to communicate uncertainty in operational dashboard?', competency:'Data Interpretation', rationale:'Confidence bands and assumptions improve decision trust.', choices:[
+            {k:'A', text:'Hide uncertainty to reduce confusion', correct:false},
+            {k:'B', text:'Display confidence range and data freshness', correct:true},
+            {k:'C', text:'Use single-point estimate only', correct:false},
+            {k:'D', text:'Publish raw SQL output', correct:false}
+          ]}
+        ]},
+        {level:3, questions:[
+          {xp:260, prompt:'Leadership asks for one KPI to govern all plants. Best response?', competency:'Data Interpretation', rationale:'Balanced KPI sets avoid optimization of one metric at system expense.', choices:[
+            {k:'A', text:'Select fastest-improving KPI', correct:false},
+            {k:'B', text:'Propose balanced scorecard with guardrail metrics', correct:true},
+            {k:'C', text:'Pick whichever KPI is easiest to explain', correct:false},
+            {k:'D', text:'Refuse KPI governance', correct:false}
+          ]},
+          {xp:280, prompt:'How do you validate that a dashboard changed behavior, not just visibility?', competency:'Data Interpretation', rationale:'Behavioral and outcome deltas together show true impact.', choices:[
+            {k:'A', text:'Measure page views only', correct:false},
+            {k:'B', text:'Compare decisions/actions and output deltas pre/post rollout', correct:true},
+            {k:'C', text:'Use anecdotal comments only', correct:false},
+            {k:'D', text:'Wait one year before checking', correct:false}
+          ]},
+          {xp:300, prompt:'What is strongest approach for cross-plant benchmark fairness?', competency:'Data Interpretation', rationale:'Normalized metrics and context factors support fair comparisons.', choices:[
+            {k:'A', text:'Rank by raw totals', correct:false},
+            {k:'B', text:'Normalize by capacity, mix, and uptime constraints', correct:true},
+            {k:'C', text:'Rank by best single day', correct:false},
+            {k:'D', text:'Exclude underperforming plants', correct:false}
+          ]}
+        ]}
+      ]
+    }
+  ]
+};
+
+const assessState = {
+  skillIndex:0,
+  levelIndex:0,
+  questionIndex:0,
+  xp:0,
+  hearts:3,
+  streak:0,
+  totalAnswered:0,
+  totalCorrect:0,
+  answered:false,
+  selectedChoice:null,
+  mastery:{}
+};
+
+assessmentProgram.skills.forEach(s=>{assessState.mastery[s.id]={correct:0,total:0,levelsDone:0};});
+
 function openDrawer(title, html){
   drawerTitle.textContent = title;
   drawerBody.innerHTML = html;
@@ -1550,9 +1864,199 @@ function showQuestDetails(questEl){
   `);
 }
 
+function getAssessSkill(){ return assessmentProgram.skills[assessState.skillIndex]; }
+function getAssessLevel(){ return getAssessSkill().levels[assessState.levelIndex]; }
+function getAssessQuestion(){ return getAssessLevel().questions[assessState.questionIndex]; }
+
+function renderAssessmentExperience(){
+  const skill = getAssessSkill();
+  const level = getAssessLevel();
+  const q = getAssessQuestion();
+  if(!skill || !level || !q) return;
+
+  const totalQuestions = assessmentProgram.skills.reduce((acc,s)=>acc+s.levels.reduce((a,l)=>a+l.questions.length,0),0);
+  const accuracy = assessState.totalAnswered ? Math.round((assessState.totalCorrect/assessState.totalAnswered)*100) : 0;
+
+  const skillRail = document.getElementById('assessSkillRail');
+  const levelMap = document.getElementById('assessLevelMap');
+  const options = document.getElementById('assessOptions');
+  if(!skillRail || !levelMap || !options) return;
+
+  document.getElementById('assessAnsweredCount').textContent = `${assessState.totalAnswered} / ${totalQuestions}`;
+  document.getElementById('assessAccuracyPct').textContent = `${accuracy}%`;
+  document.getElementById('assessStreakCount').textContent = `🔥 ${assessState.streak}`;
+  document.getElementById('assessXp').textContent = String(assessState.xp);
+  document.getElementById('assessHearts').textContent = String(assessState.hearts);
+  document.getElementById('assessSkillName').textContent = skill.name;
+  document.getElementById('assessCompetencyLabel').textContent = q.competency;
+  document.getElementById('assessQuestionMeta').textContent = `QUESTION ${assessState.questionIndex+1}/${level.questions.length} · ${skill.name.toUpperCase()} · LEVEL ${level.level} · ${q.xp} XP`;
+  document.getElementById('assessQuestionText').textContent = q.prompt;
+  document.getElementById('assessProgressBar').style.width = `${((assessState.questionIndex)/level.questions.length)*100}%`;
+  document.getElementById('assessHint').textContent = assessState.answered ? 'Continue to keep your streak and unlock higher levels.' : 'Tip: keep streaks alive for bonus XP.';
+
+  skillRail.innerHTML = assessmentProgram.skills.map((s,i)=>{
+    const m = assessState.mastery[s.id];
+    const pct = m.total ? Math.round((m.correct/m.total)*100) : 0;
+    return `<button class="assess-skill-chip ${i===assessState.skillIndex?'active':''}" data-assess-skill="${i}"><span>${s.name}</span><span>${pct}%</span></button>`;
+  }).join('');
+
+  levelMap.innerHTML = skill.levels.map((l,i)=>{
+    const isDone = i < assessState.mastery[skill.id].levelsDone;
+    const isCurrent = i === assessState.levelIndex;
+    const isLocked = i > assessState.mastery[skill.id].levelsDone;
+    const stateClass = isDone ? 'done' : (isCurrent ? 'current' : (isLocked ? 'locked' : ''));
+    return `<button class="assess-level-dot ${stateClass}" data-assess-level="${i}" ${isLocked?'disabled':''}>L${l.level}<br/>${isDone?'Completed':(isCurrent?'In Progress':'Locked')}</button>`;
+  }).join('');
+
+  options.innerHTML = q.choices.map((c,idx)=>{
+    let extra = '';
+    if(assessState.answered){
+      if(c.correct) extra = 'correct';
+      else if(assessState.selectedChoice===idx) extra = 'wrong';
+    }
+    return `<button class="assess-opt ${extra}" data-assess-choice="${idx}"><div class="assess-opt-key">${c.k}</div>${c.text}</button>`;
+  }).join('');
+
+  const feedbackPill = document.getElementById('assessFeedbackPill');
+  if(!assessState.answered){
+    feedbackPill.className = 'pill';
+    feedbackPill.textContent = 'Answer to continue';
+  }
+
+  document.getElementById('nextAssessmentBtn').textContent = 'Next Question →';
+
+  assessmentProgram.skills.forEach(s=>{
+    const m = assessState.mastery[s.id];
+    const pct = m.total ? Math.round((m.correct/m.total)*100) : 0;
+    const label = document.getElementById(`cov-${s.id}`);
+    const bar = document.getElementById(`covbar-${s.id}`);
+    if(label) label.textContent = `${pct}%`;
+    if(bar) bar.style.width = `${pct}%`;
+  });
+}
+
+function selectAssessmentChoice(choiceIndex){
+  if(assessState.answered) return;
+  const q = getAssessQuestion();
+  if(!q || !q.choices[choiceIndex]) return;
+
+  assessState.answered = true;
+  assessState.selectedChoice = choiceIndex;
+  assessState.totalAnswered += 1;
+  assessState.mastery[getAssessSkill().id].total += 1;
+
+  const correct = q.choices[choiceIndex].correct;
+  const pill = document.getElementById('assessFeedbackPill');
+  if(correct){
+    assessState.totalCorrect += 1;
+    assessState.mastery[getAssessSkill().id].correct += 1;
+    assessState.xp += q.xp + (assessState.streak >= 2 ? 20 : 0);
+    assessState.streak += 1;
+    pill.className = 'pill good';
+    pill.textContent = '✓ Correct reasoning';
+    showToast(`Correct +${q.xp} XP`);
+  }else{
+    assessState.streak = 0;
+    assessState.hearts -= 1;
+    pill.className = 'pill warn';
+    pill.textContent = 'Try again logic reviewed';
+    showToast('Incorrect answer -1 heart');
+    if(assessState.hearts <= 0){
+      assessState.hearts = 3;
+      assessState.xp = Math.max(0, assessState.xp - 120);
+      openDrawer('Hearts Refilled', '<p>You used all hearts. Practice mode refreshed your hearts and resumed the level with a small XP penalty.</p>');
+    }
+  }
+
+  document.getElementById('assessProgressBar').style.width = `${((assessState.questionIndex+1)/getAssessLevel().questions.length)*100}%`;
+  renderAssessmentExperience();
+}
+
+function advanceAssessmentQuestion(){
+  if(!assessState.answered){
+    showToast('Select an answer first');
+    return;
+  }
+
+  const currentSkill = getAssessSkill();
+  const currentLevel = getAssessLevel();
+  const lastQuestionInLevel = assessState.questionIndex >= currentLevel.questions.length - 1;
+
+  if(!lastQuestionInLevel){
+    assessState.questionIndex += 1;
+  }else{
+    const mastery = assessState.mastery[currentSkill.id];
+    mastery.levelsDone = Math.max(mastery.levelsDone, assessState.levelIndex + 1);
+    const lastLevelInSkill = assessState.levelIndex >= currentSkill.levels.length - 1;
+
+    if(!lastLevelInSkill){
+      assessState.levelIndex += 1;
+      assessState.questionIndex = 0;
+      showToast(`Unlocked ${currentSkill.name} L${assessState.levelIndex+1}`);
+    }else{
+      const nextSkill = (assessState.skillIndex + 1) % assessmentProgram.skills.length;
+      assessState.skillIndex = nextSkill;
+      assessState.levelIndex = 0;
+      assessState.questionIndex = 0;
+      showToast(`Skill completed. Switched to ${getAssessSkill().name}`);
+    }
+  }
+
+  assessState.answered = false;
+  assessState.selectedChoice = null;
+  renderAssessmentExperience();
+}
+
+function explainAssessmentAnswer(){
+  const q = getAssessQuestion();
+  if(!q) return;
+  const selected = assessState.selectedChoice == null ? 'No option selected yet.' : q.choices[assessState.selectedChoice].text;
+  openDrawer('Assessment Explanation', `
+    <div class="drawer-meta">${q.competency}</div>
+    <p><strong>Question:</strong> ${q.prompt}</p>
+    <p><strong>Your selection:</strong> ${selected}</p>
+    <p><strong>Reasoning model:</strong> ${q.rationale}</p>
+    <div class="drawer-list">
+      <div>Framework: Observe → Validate → Act</div>
+      <div>Evidence source: industrial capability academy practices</div>
+      <div>Learning objective: improve transfer to on-shift decisions</div>
+    </div>
+  `);
+}
+
 function handleButtonAction(btn){
   const label = btn.textContent.replace(/\s+/g,' ').trim();
   const low = label.toLowerCase();
+
+  if(btn.dataset.assessChoice){
+    selectAssessmentChoice(Number(btn.dataset.assessChoice));
+    return;
+  }
+  if(btn.id === 'nextAssessmentBtn'){
+    advanceAssessmentQuestion();
+    return;
+  }
+  if(btn.id === 'explainAssessmentBtn'){
+    explainAssessmentAnswer();
+    return;
+  }
+  if(btn.dataset.assessSkill !== undefined){
+    assessState.skillIndex = Number(btn.dataset.assessSkill);
+    assessState.levelIndex = Math.min(assessState.levelIndex, getAssessSkill().levels.length-1);
+    assessState.questionIndex = 0;
+    assessState.answered = false;
+    assessState.selectedChoice = null;
+    renderAssessmentExperience();
+    return;
+  }
+  if(btn.dataset.assessLevel !== undefined){
+    assessState.levelIndex = Number(btn.dataset.assessLevel);
+    assessState.questionIndex = 0;
+    assessState.answered = false;
+    assessState.selectedChoice = null;
+    renderAssessmentExperience();
+    return;
+  }
 
   if(btn.dataset.level){
     showLevelPlan(btn.dataset.level);
@@ -1636,6 +2140,7 @@ const FORGE = '#d9a85a';
 const GOOD = '#4ade80';
 
 renderResearchPanels();
+renderAssessmentExperience();
 
 document.getElementById('closeDrawerBtn')?.addEventListener('click', closeDrawer);
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeDrawer(); });

@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FORGE — Tata Steel Learning Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg-0:#0a0d12;
+    --bg-1:#0f1319;
+    --bg-2:#141a22;
+    --bg-3:#1b2230;
+    --line:#252d3c;
+    --line-soft:#1c2433;
+    --ink-0:#f4efe6;
+    --ink-1:#c7cdd8;
+    --ink-2:#8a93a3;
+    --ink-3:#5a6272;
+    --molten:#ff6b1a;
+    --molten-2:#ff9142;
+    --ember:#ffc56b;
+    --steel:#5b8cb8;
+    --steel-2:#8db4d8;
+    --forge:#d9a85a;
+    --good:#4ade80;
+    --warn:#fbbf24;
+    --bad:#f87171;
+    --tata:#486ba8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg-0);color:var(--ink-0);font-family:'Inter',sans-serif;font-weight:400;overflow-x:hidden}
+  body{
+    background:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(255,107,26,.08), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(72,107,168,.1), transparent 60%),
+      var(--bg-0);
+    min-height:100vh;
+  }
+  /* Grain overlay */
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;
+    background-image:url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
+    mix-blend-mode:overlay;
+  }
+  .serif{font-family:'Fraunces',serif;font-variation-settings:"opsz" 144;letter-spacing:-.02em}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* ------------------ LAYOUT ------------------ */
+  .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh;position:relative;z-index:2}
+  aside{
+    background:linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
+    border-right:1px solid var(--line-soft);
+    padding:28px 20px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  aside::-webkit-scrollbar{width:4px}
+  aside::-webkit-scrollbar-thumb{background:var(--line)}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:36px}
+  .brand-mark{
+    width:40px;height:40px;border-radius:8px;
+    background:linear-gradient(135deg, var(--molten) 0%, #b83d00 100%);
+    display:grid;place-items:center;
+    box-shadow:0 0 24px rgba(255,107,26,.4), inset 0 1px 0 rgba(255,255,255,.2);
+    position:relative;
+  }
+  .brand-mark::after{
+    content:'';position:absolute;inset:0;border-radius:8px;
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.3), transparent 50%);
+  }
+  .brand-mark svg{width:22px;height:22px;color:#fff;position:relative;z-index:1}
+  .brand-name{font-family:'Fraunces',serif;font-weight:600;font-size:22px;letter-spacing:-.03em}
+  .brand-sub{font-size:10px;color:var(--ink-3);letter-spacing:.2em;text-transform:uppercase;margin-top:2px}
+
+  .nav-label{font-size:10px;color:var(--ink-3);letter-spacing:.2em;text-transform:uppercase;margin:24px 8px 10px}
+  .nav-item{
+    display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;
+    color:var(--ink-1);cursor:pointer;font-size:13.5px;font-weight:500;
+    transition:all .2s ease;margin-bottom:2px;border:1px solid transparent;
+  }
+  .nav-item:hover{background:var(--bg-2);color:var(--ink-0)}
+  .nav-item.active{
+    background:linear-gradient(90deg, rgba(255,107,26,.12), transparent);
+    color:var(--ink-0);border-color:rgba(255,107,26,.2);
+  }
+  .nav-item.active::before{
+    content:'';width:3px;height:16px;background:var(--molten);border-radius:2px;margin-right:-5px;
+    box-shadow:0 0 8px var(--molten);
+  }
+  .nav-item svg{width:16px;height:16px;stroke-width:1.8;color:var(--ink-2)}
+  .nav-item.active svg{color:var(--molten)}
+  .nav-badge{margin-left:auto;font-size:10px;background:var(--bg-3);padding:2px 7px;border-radius:10px;color:var(--ink-2)}
+
+  .user-card{
+    margin-top:32px;padding:14px;border:1px solid var(--line-soft);border-radius:10px;
+    background:linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  }
+  .user-row{display:flex;align-items:center;gap:10px}
+  .avatar{
+    width:36px;height:36px;border-radius:50%;
+    background:linear-gradient(135deg, #d4a574, #8b5a2b);
+    display:grid;place-items:center;font-weight:600;font-size:13px;color:#1a1008;
+    box-shadow:0 0 0 2px var(--bg-1), 0 0 0 3px var(--molten);
+  }
+  .user-meta strong{font-size:13px;display:block}
+  .user-meta span{font-size:11px;color:var(--ink-3)}
+
+  main{padding:0;min-height:100vh}
+
+  /* ------------------ TOP BAR ------------------ */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 40px;border-bottom:1px solid var(--line-soft);
+    background:rgba(15,19,25,.6);backdrop-filter:blur(12px);
+    position:sticky;top:0;z-index:10;
+  }
+  .search{
+    flex:1;max-width:440px;display:flex;align-items:center;gap:10px;
+    padding:9px 14px;background:var(--bg-2);border:1px solid var(--line-soft);
+    border-radius:8px;font-size:13px;color:var(--ink-2);
+  }
+  .search input{background:none;border:none;outline:none;color:var(--ink-0);flex:1;font-family:inherit;font-size:13px}
+  .kbd{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-3);padding:2px 6px;border:1px solid var(--line);border-radius:4px}
+  .topbar-right{display:flex;align-items:center;gap:14px}
+  .icon-btn{
+    width:36px;height:36px;display:grid;place-items:center;border-radius:8px;
+    background:var(--bg-2);border:1px solid var(--line-soft);cursor:pointer;position:relative;
+  }
+  .icon-btn:hover{border-color:var(--line)}
+  .icon-btn svg{width:16px;height:16px;color:var(--ink-1)}
+  .notify-dot{position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--molten);box-shadow:0 0 6px var(--molten)}
+
+  /* ------------------ VIEWS ------------------ */
+  .view{display:none;padding:32px 40px 60px;animation:fadeUp .5s ease}
+  .view.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  .page-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;gap:20px;flex-wrap:wrap}
+  .page-title{font-family:'Fraunces',serif;font-size:42px;font-weight:500;letter-spacing:-.03em;line-height:1}
+  .page-title em{font-style:italic;color:var(--molten);font-weight:400}
+  .page-sub{color:var(--ink-2);font-size:14px;margin-top:8px;max-width:600px}
+  .crumbs{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}
+  .crumbs span{color:var(--ink-2)}
+
+  .btn{
+    padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;
+    border:1px solid var(--line);background:var(--bg-2);color:var(--ink-0);
+    display:inline-flex;align-items:center;gap:8px;transition:all .2s;font-family:inherit;
+  }
+  .btn:hover{border-color:var(--ink-3)}
+  .btn-primary{
+    background:linear-gradient(135deg, var(--molten), #d14e00);
+    border-color:transparent;color:#fff;font-weight:600;
+    box-shadow:0 4px 14px rgba(255,107,26,.3), inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .btn-primary:hover{box-shadow:0 6px 20px rgba(255,107,26,.4), inset 0 1px 0 rgba(255,255,255,.2)}
+
+  /* ------------------ KPI CARDS ------------------ */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+  .kpi{
+    padding:20px;border:1px solid var(--line-soft);border-radius:12px;
+    background:linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    position:relative;overflow:hidden;
+  }
+  .kpi::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg, transparent, var(--line), transparent);
+  }
+  .kpi-label{font-size:11px;color:var(--ink-3);letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+  .kpi-label svg{width:13px;height:13px}
+  .kpi-val{font-family:'Fraunces',serif;font-size:38px;font-weight:500;letter-spacing:-.03em;margin:10px 0 6px}
+  .kpi-val small{font-size:18px;color:var(--ink-2);font-weight:400}
+  .kpi-trend{font-size:11px;display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace}
+  .kpi-trend.up{color:var(--good)}
+  .kpi-trend.down{color:var(--bad)}
+  .kpi-bar{margin-top:14px;height:3px;background:var(--bg-3);border-radius:2px;overflow:hidden}
+  .kpi-bar span{display:block;height:100%;background:linear-gradient(90deg, var(--molten), var(--ember));border-radius:2px;box-shadow:0 0 8px rgba(255,107,26,.5)}
+
+  /* ------------------ PANEL / CARD ------------------ */
+  .panel{
+    background:linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    border:1px solid var(--line-soft);border-radius:12px;padding:24px;
+  }
+  .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .panel-title{font-family:'Fraunces',serif;font-size:20px;font-weight:500;letter-spacing:-.02em}
+  .panel-title em{font-style:italic;color:var(--ember)}
+  .panel-meta{font-size:11px;color:var(--ink-3);letter-spacing:.15em;text-transform:uppercase}
+
+  .grid-2{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+
+  /* ------------------ LEADERBOARD ------------------ */
+  .lb-row{
+    display:grid;grid-template-columns:40px 1fr auto auto;gap:14px;align-items:center;
+    padding:12px 14px;border-radius:8px;margin-bottom:4px;transition:background .2s;
+  }
+  .lb-row:hover{background:var(--bg-3)}
+  .lb-rank{font-family:'Fraunces',serif;font-size:22px;font-weight:500;color:var(--ink-3);text-align:center}
+  .lb-row.gold .lb-rank{color:var(--forge)}
+  .lb-row.gold{background:linear-gradient(90deg, rgba(217,168,90,.08), transparent);border:1px solid rgba(217,168,90,.2)}
+  .lb-row.silver .lb-rank{color:#b8c0cc}
+  .lb-row.bronze .lb-rank{color:#c27d52}
+  .lb-avatar{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font-weight:600;font-size:12px;color:#1a1008;vertical-align:middle;margin-right:10px}
+  .lb-name{font-weight:500;font-size:14px;display:inline-block;vertical-align:middle}
+  .lb-sub{font-size:11px;color:var(--ink-3);display:block;margin-top:1px}
+  .lb-xp{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ember);font-weight:500}
+  .lb-dept{font-size:10px;padding:3px 8px;border-radius:4px;background:var(--bg-3);color:var(--ink-2);letter-spacing:.1em;text-transform:uppercase}
+
+  /* ------------------ QUEST CARDS ------------------ */
+  .quest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .quest{
+    border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;
+    background:linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    cursor:pointer;transition:all .3s;position:relative;
+  }
+  .quest:hover{transform:translateY(-2px);border-color:var(--line);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+  .quest-hero{
+    height:110px;position:relative;overflow:hidden;
+    background:linear-gradient(135deg, #2a1a0a, #4a2a10);
+  }
+  .quest-hero.safety{background:linear-gradient(135deg, #1a2a4a, #0a1830)}
+  .quest-hero.leadership{background:linear-gradient(135deg, #2a1a3a, #0a0a20)}
+  .quest-hero.technical{background:linear-gradient(135deg, #3a2a1a, #1a0a0a)}
+  .quest-hero.digital{background:linear-gradient(135deg, #0a3a3a, #0a1a2a)}
+  .quest-hero.sustain{background:linear-gradient(135deg, #1a3a1a, #0a2010)}
+  .quest-hero::before{
+    content:'';position:absolute;inset:0;
+    background-image:
+      radial-gradient(circle at 20% 80%, rgba(255,107,26,.15), transparent 50%),
+      linear-gradient(45deg, transparent 48%, rgba(255,255,255,.03) 49%, rgba(255,255,255,.03) 51%, transparent 52%),
+      linear-gradient(-45deg, transparent 48%, rgba(255,255,255,.03) 49%, rgba(255,255,255,.03) 51%, transparent 52%);
+    background-size:100% 100%, 20px 20px, 20px 20px;
+  }
+  .quest-badge{
+    position:absolute;top:12px;left:12px;font-size:10px;
+    padding:4px 8px;border-radius:4px;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);
+    letter-spacing:.15em;text-transform:uppercase;font-weight:500;
+  }
+  .quest-level{
+    position:absolute;top:12px;right:12px;font-size:11px;font-family:'JetBrains Mono',monospace;
+    padding:4px 8px;border-radius:4px;background:rgba(255,107,26,.2);color:var(--ember);
+    border:1px solid rgba(255,107,26,.3);
+  }
+  .quest-body{padding:16px}
+  .quest-title{font-family:'Fraunces',serif;font-size:17px;font-weight:500;line-height:1.2;margin-bottom:6px}
+  .quest-desc{font-size:12px;color:var(--ink-2);line-height:1.5;margin-bottom:14px;min-height:36px}
+  .quest-stats{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-3)}
+  .quest-stats .xp{color:var(--ember);font-family:'JetBrains Mono',monospace;font-weight:600}
+  .quest-progress{height:4px;background:var(--bg-3);border-radius:2px;margin-top:12px;overflow:hidden}
+  .quest-progress span{display:block;height:100%;background:linear-gradient(90deg, var(--molten), var(--ember));border-radius:2px}
+
+  /* ------------------ CHART ------------------ */
+  .chart-wrap{position:relative;height:260px}
+  .chart-wrap.tall{height:320px}
+  .chart-wrap.short{height:180px}
+
+  /* ------------------ LEGEND / TAGS ------------------ */
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
+  .legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-2)}
+  .legend-dot{width:9px;height:9px;border-radius:2px}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;
+    font-size:11px;border:1px solid var(--line);background:var(--bg-2);color:var(--ink-1);
+  }
+  .pill.hot{background:rgba(255,107,26,.12);border-color:rgba(255,107,26,.3);color:var(--ember)}
+  .pill.good{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.3);color:var(--good)}
+  .pill.warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.3);color:var(--warn)}
+
+  /* ------------------ TABLES ------------------ */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{
+    text-align:left;padding:10px 12px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--ink-3);border-bottom:1px solid var(--line-soft);font-weight:500;
+  }
+  tbody td{padding:14px 12px;border-bottom:1px solid var(--line-soft);color:var(--ink-1)}
+  tbody tr:hover{background:var(--bg-2)}
+  tbody tr:last-child td{border-bottom:none}
+
+  /* ------------------ BADGES GRID ------------------ */
+  .badge-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .badge{
+    aspect-ratio:1;border-radius:12px;border:1px solid var(--line-soft);
+    background:linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    display:grid;place-items:center;position:relative;cursor:pointer;transition:all .3s;
+    padding:16px;text-align:center;
+  }
+  .badge:hover{transform:translateY(-3px);border-color:var(--forge)}
+  .badge.locked{opacity:.35;filter:grayscale(1)}
+  .badge-ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin-bottom:8px;font-size:22px;background:linear-gradient(135deg, #3a2a1a, #1a0a0a);border:2px solid var(--forge);color:var(--forge)}
+  .badge.elite .badge-ico{border-color:var(--molten);color:var(--molten);background:linear-gradient(135deg, #3a1a0a, #2a0a00);box-shadow:0 0 20px rgba(255,107,26,.3)}
+  .badge.legend .badge-ico{border-color:#e5c07b;color:#e5c07b;background:linear-gradient(135deg, #3a2a0a, #1a1000);box-shadow:0 0 24px rgba(229,192,123,.4)}
+  .badge-name{font-size:11px;font-weight:500;letter-spacing:.05em}
+  .badge-tier{font-size:9px;color:var(--ink-3);letter-spacing:.2em;text-transform:uppercase;margin-top:3px}
+
+  /* ------------------ HERO ON OVERVIEW ------------------ */
+  .hero{
+    position:relative;padding:36px;border-radius:16px;overflow:hidden;margin-bottom:24px;
+    background:
+      radial-gradient(ellipse 60% 100% at 100% 50%, rgba(255,107,26,.18), transparent 70%),
+      linear-gradient(135deg, #141a22, #0a0d12);
+    border:1px solid var(--line-soft);
+  }
+  .hero::before{
+    content:'';position:absolute;right:-50px;top:-50px;width:400px;height:400px;
+    background:radial-gradient(circle, rgba(255,107,26,.1), transparent 70%);
+    animation:pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+  .hero-eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--molten);font-weight:600;margin-bottom:14px}
+  .hero-title{font-family:'Fraunces',serif;font-size:48px;font-weight:400;line-height:1.05;letter-spacing:-.03em;max-width:700px;margin-bottom:16px}
+  .hero-title em{font-style:italic;color:var(--ember)}
+  .hero-sub{color:var(--ink-2);max-width:560px;font-size:15px;line-height:1.6;margin-bottom:24px}
+  .hero-stats{display:flex;gap:40px;flex-wrap:wrap}
+  .hero-stat strong{display:block;font-family:'Fraunces',serif;font-size:28px;font-weight:500;color:var(--ink-0)}
+  .hero-stat span{font-size:11px;color:var(--ink-3);letter-spacing:.15em;text-transform:uppercase}
+
+  /* ------------------ SEGMENT (TABS/FILTERS) ------------------ */
+  .segment{display:inline-flex;background:var(--bg-2);border:1px solid var(--line-soft);border-radius:8px;padding:3px;font-size:12px}
+  .segment button{background:none;border:none;padding:6px 14px;color:var(--ink-2);cursor:pointer;border-radius:6px;font-family:inherit;font-size:12px;font-weight:500}
+  .segment button.active{background:var(--bg-3);color:var(--ink-0);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+
+  /* ------------------ DEPT DISTRIBUTION ------------------ */
+  .dept-row{display:grid;grid-template-columns:160px 1fr 60px;gap:14px;align-items:center;padding:9px 0;font-size:13px}
+  .dept-row + .dept-row{border-top:1px solid var(--line-soft)}
+  .dept-bar{height:7px;background:var(--bg-3);border-radius:4px;overflow:hidden;position:relative}
+  .dept-bar span{display:block;height:100%;border-radius:4px}
+  .dept-pct{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-2);text-align:right}
+
+  /* ------------------ SKILL MATRIX HEATMAP ------------------ */
+  .heatmap{display:grid;grid-template-columns:140px repeat(6,1fr);gap:3px;font-size:11px}
+  .hm-head{padding:8px;color:var(--ink-3);text-align:center;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+  .hm-row-label{padding:10px 8px;color:var(--ink-1);font-size:12px;display:flex;align-items:center}
+  .hm-cell{aspect-ratio:2/1;border-radius:4px;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#fff;cursor:pointer;transition:transform .15s}
+  .hm-cell:hover{transform:scale(1.1);z-index:2;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+
+  /* ------------------ TIMELINE ------------------ */
+  .timeline{position:relative;padding-left:24px}
+  .timeline::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl-item{position:relative;padding-bottom:18px}
+  .tl-item::before{content:'';position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--molten);box-shadow:0 0 0 3px var(--bg-1), 0 0 8px var(--molten)}
+  .tl-time{font-size:10px;color:var(--ink-3);letter-spacing:.15em;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+  .tl-title{font-size:13px;font-weight:500;margin-top:3px}
+  .tl-meta{font-size:11px;color:var(--ink-2);margin-top:2px}
+
+  /* ------------------ PROFILE ------------------ */
+  .profile-hero{
+    display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;
+    padding:28px;border-radius:14px;margin-bottom:20px;
+    background:
+      radial-gradient(ellipse at 0% 0%, rgba(255,107,26,.1), transparent 50%),
+      linear-gradient(135deg, var(--bg-2), var(--bg-1));
+    border:1px solid var(--line-soft);
+  }
+  .profile-avatar{
+    width:110px;height:110px;border-radius:50%;
+    background:linear-gradient(135deg, #d4a574, #8b5a2b);
+    display:grid;place-items:center;font-family:'Fraunces',serif;font-size:42px;color:#1a1008;font-weight:600;
+    box-shadow:0 0 0 3px var(--bg-1), 0 0 0 5px var(--molten), 0 0 30px rgba(255,107,26,.4);
+    position:relative;
+  }
+  .lvl-badge{
+    position:absolute;bottom:-4px;right:-4px;width:36px;height:36px;border-radius:50%;
+    background:linear-gradient(135deg, var(--molten), #b83d00);display:grid;place-items:center;
+    font-family:'Fraunces',serif;font-weight:600;font-size:14px;color:#fff;
+    box-shadow:0 0 0 3px var(--bg-0);
+  }
+  .profile-name{font-family:'Fraunces',serif;font-size:32px;font-weight:500;letter-spacing:-.02em}
+  .profile-role{color:var(--ink-2);font-size:13px;margin-top:4px}
+  .profile-tags{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .xp-meter{text-align:right}
+  .xp-meter strong{font-family:'Fraunces',serif;font-size:36px;font-weight:500;color:var(--ember);display:block}
+  .xp-meter span{font-size:11px;color:var(--ink-3);letter-spacing:.15em;text-transform:uppercase}
+  .xp-progress{width:220px;height:8px;background:var(--bg-3);border-radius:4px;margin-top:10px;overflow:hidden;position:relative}
+  .xp-progress span{display:block;height:100%;background:linear-gradient(90deg, var(--molten), var(--ember));border-radius:4px}
+  .xp-next{font-size:11px;color:var(--ink-3);margin-top:6px;font-family:'JetBrains Mono',monospace}
+
+  /* ------------------ ASSESSMENT PREVIEW ------------------ */
+  .assess-card{
+    padding:24px;border-radius:12px;border:1px solid var(--line-soft);
+    background:linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  }
+  .assess-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;gap:20px}
+  .assess-q-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-3);letter-spacing:.2em}
+  .assess-q{font-family:'Fraunces',serif;font-size:22px;font-weight:500;line-height:1.3;letter-spacing:-.01em;margin-top:6px}
+  .assess-timer{
+    font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--molten);
+    padding:6px 14px;border:1px solid rgba(255,107,26,.3);border-radius:8px;
+    background:rgba(255,107,26,.08);
+  }
+  .assess-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .assess-opt{
+    padding:14px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;
+    transition:all .2s;display:flex;align-items:center;gap:12px;font-size:13.5px;
+    background:var(--bg-1);
+  }
+  .assess-opt:hover{border-color:var(--molten);background:var(--bg-2)}
+  .assess-opt.correct{border-color:var(--good);background:rgba(74,222,128,.08);color:var(--good)}
+  .assess-opt-key{
+    width:26px;height:26px;border-radius:6px;border:1px solid var(--line);
+    display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;flex-shrink:0;
+  }
+  .assess-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--ink-3)}
+
+  /* ------------------ RECENT ACTIVITY FEED ------------------ */
+  .feed-item{
+    display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+    padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:13px;
+  }
+  .feed-item:last-child{border:none}
+  .feed-ico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--bg-3);color:var(--ink-1)}
+  .feed-ico svg{width:14px;height:14px}
+  .feed-ico.xp{background:rgba(255,107,26,.15);color:var(--molten)}
+  .feed-ico.badge{background:rgba(217,168,90,.15);color:var(--forge)}
+  .feed-ico.quest{background:rgba(91,140,184,.15);color:var(--steel-2)}
+  .feed-time{font-size:11px;color:var(--ink-3);font-family:'JetBrains Mono',monospace}
+  .feed-text strong{font-weight:500;color:var(--ink-0)}
+  .feed-text{color:var(--ink-2)}
+
+  /* ------------------ MINI DONUTS ------------------ */
+  .mini-stat{text-align:center;padding:14px;border-radius:10px;background:var(--bg-1);border:1px solid var(--line-soft)}
+  .mini-stat-val{font-family:'Fraunces',serif;font-size:28px;font-weight:500;color:var(--ember)}
+  .mini-stat-lbl{font-size:10px;color:var(--ink-3);letter-spacing:.2em;text-transform:uppercase;margin-top:4px}
+
+  /* ------------------ FOOTER ------------------ */
+  footer{padding:30px 40px;border-top:1px solid var(--line-soft);text-align:center;color:var(--ink-3);font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+
+  /* ------------------ Scrollbar ------------------ */
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:var(--bg-0)}
+  ::-webkit-scrollbar-thumb{background:var(--bg-3);border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--line)}
+
+  @media(max-width:1100px){
+    .kpi-grid, .grid-4{grid-template-columns:repeat(2,1fr)}
+    .grid-2, .grid-3, .quest-grid{grid-template-columns:1fr}
+    .badge-grid{grid-template-columns:repeat(4,1fr)}
+    .app{grid-template-columns:1fr}
+    aside{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l4-8h10l4 8-9 10z"/><path d="M12 4v18"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">FORGE</div>
+        <div class="brand-sub">Tata Steel · L&D</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" data-view="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Command Center
+    </div>
+    <div class="nav-item" data-view="quests">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z"/></svg>
+      Learning Quests<span class="nav-badge">42</span>
+    </div>
+    <div class="nav-item" data-view="assessment">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Gamified Assessment
+    </div>
+    <div class="nav-item" data-view="leaderboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 21h8M12 17v4M7 4h10M17 4v6a5 5 0 01-10 0V4"/><path d="M5 4H3v3a3 3 0 003 3M19 4h2v3a3 3 0 01-3 3"/></svg>
+      Leaderboard
+    </div>
+    <div class="nav-item" data-view="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0114 0v1"/></svg>
+      My Profile
+    </div>
+
+    <div class="nav-label">Analytics</div>
+    <div class="nav-item" data-view="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 6-6"/></svg>
+      Performance
+    </div>
+    <div class="nav-item" data-view="skills">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 010 20M2 12h20"/></svg>
+      Skill Matrix
+    </div>
+
+    <div class="nav-label">Rewards</div>
+    <div class="nav-item" data-view="badges">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="6"/><path d="M15 13l2 8-5-3-5 3 2-8"/></svg>
+      Badges & Titles
+    </div>
+
+    <div class="user-card">
+      <div class="user-row">
+        <div class="avatar">AR</div>
+        <div class="user-meta">
+          <strong>Arjun Raghavan</strong>
+          <span>Sr. Metallurgist · L12</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN ==================== -->
+  <main>
+
+    <div class="topbar">
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input placeholder="Search quests, skills, teammates…" />
+        <span class="kbd">⌘K</span>
+      </div>
+      <div class="topbar-right">
+        <div class="segment">
+          <button class="active">Live</button>
+          <button>Weekly</button>
+          <button>Quarterly</button>
+        </div>
+        <div class="icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notify-dot"></div>
+        </div>
+        <div class="icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== OVERVIEW ========== -->
+    <div class="view active" id="view-overview">
+
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-eyebrow">◆ Season 04 · Monsoon Cohort 2026</div>
+        <h1 class="hero-title">Forge your <em>mastery</em>.<br/>Rise through the mill.</h1>
+        <p class="hero-sub">A gamified learning ecosystem where 38,000+ Tata Steel employees — from the blast furnace floor to the C-suite — compete, collaborate, and climb through ranks of real expertise. Every quest reflects an on-the-job capability. Every badge is earned, never awarded.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>38,412</strong><span>Active Learners</span></div>
+          <div class="hero-stat"><strong>1,247</strong><span>Quests Live</span></div>
+          <div class="hero-stat"><strong>92.4%</strong><span>Engagement Rate</span></div>
+          <div class="hero-stat"><strong>4.6M</strong><span>XP Earned YTD</span></div>
+        </div>
+      </div>
+
+      <!-- KPI GRID -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>Daily Active</div>
+          <div class="kpi-val">28,946</div>
+          <div class="kpi-trend up">▲ 12.3% vs last week</div>
+          <div class="kpi-bar"><span style="width:82%"></span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Completion Rate</div>
+          <div class="kpi-val">78.2<small>%</small></div>
+          <div class="kpi-trend up">▲ 4.8 pts vs Q1</div>
+          <div class="kpi-bar"><span style="width:78%"></span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8V4l8 8-8 8v-4H4V8z"/></svg>Avg. Time-to-Competency</div>
+          <div class="kpi-val">14.2<small>d</small></div>
+          <div class="kpi-trend down">▼ 31% vs legacy LMS</div>
+          <div class="kpi-bar"><span style="width:68%"></span></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>NPS Score</div>
+          <div class="kpi-val">+64</div>
+          <div class="kpi-trend up">▲ world-class tier</div>
+          <div class="kpi-bar"><span style="width:91%"></span></div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Engagement <em>pulse</em></div>
+              <div class="panel-meta" style="margin-top:4px">Rolling 30-day activity · all plants</div>
+            </div>
+            <div class="segment">
+              <button class="active">30D</button>
+              <button>90D</button>
+              <button>YTD</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="pulseChart"></canvas></div>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot" style="background:var(--molten)"></span>Quests Completed</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--steel)"></span>Active Sessions</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--forge)"></span>XP Earned (k)</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Top <em>departments</em></div>
+            <span class="panel-meta">by completion %</span>
+          </div>
+          <div class="dept-row"><span>Operations — Jamshedpur</span><div class="dept-bar"><span style="width:94%;background:linear-gradient(90deg,var(--molten),var(--ember))"></span></div><span class="dept-pct">94%</span></div>
+          <div class="dept-row"><span>Safety & HSE</span><div class="dept-bar"><span style="width:91%;background:linear-gradient(90deg,var(--molten),var(--ember))"></span></div><span class="dept-pct">91%</span></div>
+          <div class="dept-row"><span>R&D — Kalinganagar</span><div class="dept-bar"><span style="width:88%;background:linear-gradient(90deg,var(--steel),var(--steel-2))"></span></div><span class="dept-pct">88%</span></div>
+          <div class="dept-row"><span>Engineering</span><div class="dept-bar"><span style="width:82%;background:linear-gradient(90deg,var(--steel),var(--steel-2))"></span></div><span class="dept-pct">82%</span></div>
+          <div class="dept-row"><span>Supply Chain</span><div class="dept-bar"><span style="width:76%;background:linear-gradient(90deg,var(--forge),#e5c07b)"></span></div><span class="dept-pct">76%</span></div>
+          <div class="dept-row"><span>Finance & Strategy</span><div class="dept-bar"><span style="width:71%;background:linear-gradient(90deg,var(--forge),#e5c07b)"></span></div><span class="dept-pct">71%</span></div>
+          <div class="dept-row"><span>Human Resources</span><div class="dept-bar"><span style="width:68%;background:linear-gradient(90deg,#6b7280,#9ca3af)"></span></div><span class="dept-pct">68%</span></div>
+          <div class="dept-row"><span>Corporate Affairs</span><div class="dept-bar"><span style="width:54%;background:linear-gradient(90deg,#6b7280,#9ca3af)"></span></div><span class="dept-pct">54%</span></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Skill <em>velocity</em></div><span class="panel-meta">This quarter</span></div>
+          <div class="chart-wrap short"><canvas id="skillRadar"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Cohort <em>retention</em></div><span class="panel-meta">Weeks 1–8</span></div>
+          <div class="chart-wrap short"><canvas id="retentionChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Activity <em>feed</em></div><span class="panel-meta">Live</span></div>
+          <div class="feed-item">
+            <div class="feed-ico badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15 13l2 8-5-3-5 3 2-8"/></svg></div>
+            <div class="feed-text"><strong>Priya Mahato</strong> earned <strong>Blast Furnace Master</strong></div>
+            <div class="feed-time">2m</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-ico xp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></div>
+            <div class="feed-text"><strong>Team Alpha</strong> cleared <strong>Hot-Rolling Sim v4</strong></div>
+            <div class="feed-time">8m</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-ico quest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z"/></svg></div>
+            <div class="feed-text"><strong>R. Srinivasan</strong> started <strong>Lean Leadership S3</strong></div>
+            <div class="feed-time">14m</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-ico xp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></div>
+            <div class="feed-text"><strong>Jamshedpur plant</strong> unlocked <strong>Safety Streak 180</strong></div>
+            <div class="feed-time">21m</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-ico badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15 13l2 8-5-3-5 3 2-8"/></svg></div>
+            <div class="feed-text"><strong>A. Kulkarni</strong> promoted to <strong>Forge Tier V</strong></div>
+            <div class="feed-time">33m</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-ico quest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z"/></svg></div>
+            <div class="feed-text"><strong>D. Banerjee</strong> completed <strong>Six Sigma Green Belt</strong></div>
+            <div class="feed-time">48m</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Top <em>active quests</em> — by role band</div>
+            <div class="panel-meta" style="margin-top:4px">Surfacing what your people are building right now</div>
+          </div>
+          <button class="btn">View all quests →</button>
+        </div>
+        <div class="quest-grid">
+          <div class="quest">
+            <div class="quest-hero safety">
+              <div class="quest-badge">Safety · Shopfloor</div>
+              <div class="quest-level">L1 — L4</div>
+            </div>
+            <div class="quest-body">
+              <div class="quest-title">Zero Harm Protocol</div>
+              <div class="quest-desc">Scenario-based decision trees for PPE compliance, LOTO, and near-miss reporting.</div>
+              <div class="quest-stats">
+                <span>4,218 enrolled</span>
+                <span class="xp">+ 450 XP</span>
+              </div>
+              <div class="quest-progress"><span style="width:68%"></span></div>
+            </div>
+          </div>
+          <div class="quest">
+            <div class="quest-hero technical">
+              <div class="quest-badge">Technical · Metallurgy</div>
+              <div class="quest-level">L5 — L8</div>
+            </div>
+            <div class="quest-body">
+              <div class="quest-title">Continuous Caster Diagnostics</div>
+              <div class="quest-desc">Interactive sim — identify segregation defects from live microstructure feeds.</div>
+              <div class="quest-stats">
+                <span>1,806 enrolled</span>
+                <span class="xp">+ 1,200 XP</span>
+              </div>
+              <div class="quest-progress"><span style="width:42%"></span></div>
+            </div>
+          </div>
+          <div class="quest">
+            <div class="quest-hero leadership">
+              <div class="quest-badge">Leadership · Sr. Mgmt</div>
+              <div class="quest-level">L10+</div>
+            </div>
+            <div class="quest-body">
+              <div class="quest-title">Crisis at the Coke Oven</div>
+              <div class="quest-desc">Branching narrative: manage a 96-hour incident as plant head. Every choice counts.</div>
+              <div class="quest-stats">
+                <span>218 enrolled</span>
+                <span class="xp">+ 3,500 XP</span>
+              </div>
+              <div class="quest-progress"><span style="width:31%"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== QUESTS ========== -->
+    <div class="view" id="view-quests">
+      <div class="crumbs">Forge <span>›</span> Learning Quests</div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Learning <em>Quests</em></h1>
+          <p class="page-sub">Every quest is mapped to a Tata Steel capability matrix competency. Categorized by function, role band, and difficulty tier. Complete to earn XP, badges, and on-the-job certifications.</p>
+        </div>
+        <button class="btn btn-primary">+ New Quest</button>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+          <div class="segment">
+            <button class="active">All (42)</button>
+            <button>Safety (9)</button>
+            <button>Technical (14)</button>
+            <button>Leadership (7)</button>
+            <button>Digital (6)</button>
+            <button>Sustainability (6)</button>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:10px">
+            <select class="btn" style="appearance:none;padding-right:30px">
+              <option>All Role Bands</option><option>L1–L4 Shopfloor</option><option>L5–L8 Supervisor</option><option>L9–L11 Manager</option><option>L12+ Senior Leadership</option>
+            </select>
+            <select class="btn" style="appearance:none;padding-right:30px">
+              <option>All Difficulty</option><option>Apprentice</option><option>Journeyman</option><option>Master</option><option>Grandmaster</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="quest-grid" style="gap:18px">
+        <div class="quest"><div class="quest-hero safety"><div class="quest-badge">Safety</div><div class="quest-level">Apprentice</div></div><div class="quest-body"><div class="quest-title">Zero Harm Protocol</div><div class="quest-desc">PPE compliance, LOTO, near-miss reporting via branching scenarios.</div><div class="quest-stats"><span>12 modules · 6h</span><span class="xp">+450 XP</span></div><div class="quest-progress"><span style="width:68%"></span></div></div></div>
+        <div class="quest"><div class="quest-hero safety"><div class="quest-badge">Safety</div><div class="quest-level">Journeyman</div></div><div class="quest-body"><div class="quest-title">Hot Work Permit Simulator</div><div class="quest-desc">Issue, audit, and revoke hot work permits in real plant scenarios.</div><div class="quest-stats"><span>8 modules · 4h</span><span class="xp">+620 XP</span></div><div class="quest-progress"><span style="width:22%"></span></div></div></div>
+        <div class="quest"><div class="quest-hero technical"><div class="quest-badge">Technical</div><div class="quest-level">Master</div></div><div class="quest-body"><div class="quest-title">Continuous Caster Diagnostics</div><div class="quest-desc">Detect segregation defects from live microstructure imagery.</div><div class="quest-stats"><span>14 modules · 9h</span><span class="xp">+1,200 XP</span></div><div class="quest-progress"><span style="width:42%"></span></div></div></div>
+        <div class="quest"><div class="quest-hero technical"><div class="quest-badge">Technical</div><div class="quest-level">Journeyman</div></div><div class="quest-body"><div class="quest-title">Blast Furnace Heat Balance</div><div class="quest-desc">Simulate burden calculations across grade changes.</div><div class="quest-stats"><span>10 modules · 7h</span><span class="xp">+890 XP</span></div><div class="quest-progress"><span style="width:0%"></span></div></div></div>
+        <div class="quest"><div class="quest-hero leadership"><div class="quest-badge">Leadership</div><div class="quest-level">Grandmaster</div></div><div class="quest-body"><div class="quest-title">Crisis at the Coke Oven</div><div class="quest-desc">96-hour branching incident command narrative.</div><div class="quest-stats"><span>6 chapters · 12h</span><span class="xp">+3,500 XP</span></div><div class="quest-progress"><span style="width:31%"></span></div></div></div>
+        <div class="quest"><div class="quest-hero leadership"><div class="quest-badge">Leadership</div><div class="quest-level">Master</div></div><div class="quest-body"><div class="quest-title">The 1 AM Call</div><div class="quest-desc">Navigate a difficult conversation with a shopfloor union rep.</div><div class="quest-stats"><span>4 chapters · 5h</span><span class="xp">+1,800 XP</span></div><div class="quest-progress"><span style="width:0%"></span></div></div></div>
+        <div class="quest"><div class="quest-hero digital"><div class="quest-badge">Digital</div><div class="quest-level">Apprentice</div></div><div class="quest-body"><div class="quest-title">Data Literacy 101</div><div class="quest-desc">Read, interrogate, and act on plant KPI dashboards.</div><div class="quest-stats"><span>9 modules · 4h</span><span class="xp">+380 XP</span></div><div class="quest-progress"><span style="width:100%"></span></div></div></div>
+        <div class="quest"><div class="quest-hero digital"><div class="quest-badge">Digital</div><div class="quest-level">Journeyman</div></div><div class="quest-body"><div class="quest-title">AI for Process Optimization</div><div class="quest-desc">Work with live anomaly-detection models on rolling mill data.</div><div class="quest-stats"><span>11 modules · 8h</span><span class="xp">+1,050 XP</span></div><div class="quest-progress"><span style="width:55%"></span></div></div></div>
+        <div class="quest"><div class="quest-hero sustain"><div class="quest-badge">Sustainability</div><div class="quest-level">Master</div></div><div class="quest-body"><div class="quest-title">Pathway to Net-Zero</div><div class="quest-desc">Allocate a ₹500Cr decarbonization budget across interventions.</div><div class="quest-stats"><span>7 modules · 6h</span><span class="xp">+1,400 XP</span></div><div class="quest-progress"><span style="width:18%"></span></div></div></div>
+      </div>
+    </div>
+
+    <!-- ========== ASSESSMENT ========== -->
+    <div class="view" id="view-assessment">
+      <div class="crumbs">Forge <span>›</span> Assessments <span>›</span> Blast Furnace Mastery — Chapter 3</div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Gamified <em>Assessment</em></h1>
+          <p class="page-sub">Adaptive, timed, scenario-based. Each question dynamically adjusts to your performance. Questions combine theory, judgment, and real plant data.</p>
+        </div>
+        <div style="display:flex;gap:20px;align-items:center">
+          <div class="mini-stat" style="padding:10px 16px"><div class="mini-stat-val" style="font-size:22px">7 / 12</div><div class="mini-stat-lbl">Questions</div></div>
+          <div class="mini-stat" style="padding:10px 16px"><div class="mini-stat-val" style="font-size:22px;color:var(--good)">86%</div><div class="mini-stat-lbl">Accuracy</div></div>
+          <div class="mini-stat" style="padding:10px 16px"><div class="mini-stat-val" style="font-size:22px">🔥 4</div><div class="mini-stat-lbl">Streak</div></div>
+        </div>
+      </div>
+
+      <div class="assess-card">
+        <div class="assess-head">
+          <div>
+            <div class="assess-q-num">QUESTION 08 · HIGH-STAKES SCENARIO · 250 XP</div>
+            <div class="assess-q">At 03:40 AM, BF-2 shows a 40°C drop in top-gas temperature with no charge deviation. The shift engineer asks you — the duty manager — what to do first. Choose the protocol-correct next move.</div>
+          </div>
+          <div class="assess-timer">00:42</div>
+        </div>
+
+        <div class="assess-opts">
+          <div class="assess-opt"><div class="assess-opt-key">A</div>Immediately reduce blast volume by 15% and alert the stove operator.</div>
+          <div class="assess-opt correct"><div class="assess-opt-key">B</div>Verify instrumentation on the top-gas thermocouple before any action.</div>
+          <div class="assess-opt"><div class="assess-opt-key">C</div>Increase coke rate proactively to compensate for suspected chilling.</div>
+          <div class="assess-opt"><div class="assess-opt-key">D</div>Escalate directly to the plant head without intervening.</div>
+        </div>
+
+        <div class="assess-foot">
+          <div>
+            <span class="pill good">✓ Correct reasoning</span>
+            <span class="pill" style="margin-left:8px">Competency: <strong style="color:var(--ink-0);margin-left:4px">Operational Judgment</strong></span>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn">Explain my answer</button>
+            <button class="btn btn-primary">Next Question →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:20px">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Live <em>difficulty</em> curve</div><span class="panel-meta">Adaptive</span></div>
+          <div class="chart-wrap short"><canvas id="diffChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Competency <em>coverage</em></div><span class="panel-meta">This session</span></div>
+          <div style="padding:10px 0">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Operational Judgment</span><span class="mono" style="color:var(--good)">4/4 ✓</span></div>
+            <div class="kpi-bar"><span style="width:100%;background:linear-gradient(90deg,var(--good),#22c55e)"></span></div>
+          </div>
+          <div style="padding:10px 0">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Process Metallurgy</span><span class="mono" style="color:var(--ember)">2/3</span></div>
+            <div class="kpi-bar"><span style="width:66%"></span></div>
+          </div>
+          <div style="padding:10px 0">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Safety Protocols</span><span class="mono" style="color:var(--good)">1/1 ✓</span></div>
+            <div class="kpi-bar"><span style="width:100%;background:linear-gradient(90deg,var(--good),#22c55e)"></span></div>
+          </div>
+          <div style="padding:10px 0">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Data Interpretation</span><span class="mono" style="color:var(--ink-3)">0/2 (pending)</span></div>
+            <div class="kpi-bar"><span style="width:0%"></span></div>
+          </div>
+          <div style="padding:10px 0">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>Comms Under Pressure</span><span class="mono" style="color:var(--ink-3)">0/2 (pending)</span></div>
+            <div class="kpi-bar"><span style="width:0%"></span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Peer <em>benchmark</em></div><span class="panel-meta">Your cohort</span></div>
+          <div style="text-align:center;padding:8px 0 12px">
+            <div style="font-family:'Fraunces',serif;font-size:56px;font-weight:500;color:var(--ember);letter-spacing:-.03em">Top 8%</div>
+            <div style="font-size:12px;color:var(--ink-2)">You are ahead of <strong style="color:var(--ink-0)">1,456 / 1,583</strong> peers</div>
+          </div>
+          <div class="chart-wrap short" style="height:120px"><canvas id="benchChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== LEADERBOARD ========== -->
+    <div class="view" id="view-leaderboard">
+      <div class="crumbs">Forge <span>›</span> Leaderboard</div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">The <em>Leaderboard</em></h1>
+          <p class="page-sub">Fair competition, transparent metrics. Rankings update live. Filter by plant, function, or role band.</p>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div class="segment">
+            <button class="active">Individuals</button>
+            <button>Teams</button>
+            <button>Plants</button>
+          </div>
+          <div class="segment">
+            <button>This week</button>
+            <button class="active">This month</button>
+            <button>All time</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Top <em>performers</em> — April 2026</div><span class="panel-meta">Global · all plants</span></div>
+
+          <div class="lb-row gold">
+            <div class="lb-rank">01</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#f5d084,#c68e3d)">RS</span><span class="lb-name">Ravi Srinivasan<span class="lb-sub">Sr. Manager · Kalinganagar · L13</span></span></div>
+            <div class="lb-dept">Operations</div>
+            <div class="lb-xp">48,920 XP</div>
+          </div>
+          <div class="lb-row silver">
+            <div class="lb-rank">02</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#d9dde4,#8a91a0)">PM</span><span class="lb-name">Priya Mahato<span class="lb-sub">Lead Engineer · Jamshedpur · L11</span></span></div>
+            <div class="lb-dept">R & D</div>
+            <div class="lb-xp">46,180 XP</div>
+          </div>
+          <div class="lb-row bronze">
+            <div class="lb-rank">03</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#d48a5c,#8b4e2a)">AK</span><span class="lb-name">Anand Kulkarni<span class="lb-sub">Shift Supervisor · Meramandali · L8</span></span></div>
+            <div class="lb-dept">Safety</div>
+            <div class="lb-xp">43,905 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">04</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#8db4d8,#486ba8)">DB</span><span class="lb-name">Debashree Banerjee<span class="lb-sub">Principal Scientist · Jamshedpur · L14</span></span></div>
+            <div class="lb-dept">R & D</div>
+            <div class="lb-xp">41,244 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">05</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#d4a574,#8b5a2b)">AR</span><span class="lb-name">Arjun Raghavan <span style="color:var(--molten);font-size:10px;font-family:monospace;margin-left:6px">● YOU</span><span class="lb-sub">Sr. Metallurgist · Kalinganagar · L12</span></span></div>
+            <div class="lb-dept">Technical</div>
+            <div class="lb-xp">39,812 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">06</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#a78bfa,#5b21b6)">SK</span><span class="lb-name">Sunita Kothari<span class="lb-sub">Operations Lead · Angul · L10</span></span></div>
+            <div class="lb-dept">Operations</div>
+            <div class="lb-xp">38,450 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">07</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#fbbf24,#b45309)">MI</span><span class="lb-name">Mohammed Iqbal<span class="lb-sub">Electrical Eng. · Jamshedpur · L9</span></span></div>
+            <div class="lb-dept">Engineering</div>
+            <div class="lb-xp">37,980 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">08</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#4ade80,#15803d)">LC</span><span class="lb-name">Lila Chakraborty<span class="lb-sub">HSE Officer · Meramandali · L7</span></span></div>
+            <div class="lb-dept">Safety</div>
+            <div class="lb-xp">36,220 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">09</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#f472b6,#9d174d)">VJ</span><span class="lb-name">Vikram Jadhav<span class="lb-sub">Production Foreman · Kalinganagar · L6</span></span></div>
+            <div class="lb-dept">Operations</div>
+            <div class="lb-xp">35,010 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank">10</div>
+            <div><span class="lb-avatar" style="background:linear-gradient(135deg,#60a5fa,#1e40af)">NH</span><span class="lb-name">Neha Hazarika<span class="lb-sub">Data Analyst · Corp · L8</span></span></div>
+            <div class="lb-dept">Digital</div>
+            <div class="lb-xp">34,560 XP</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Plant <em>standings</em></div></div>
+            <div class="dept-row"><span>Jamshedpur 🏭</span><div class="dept-bar"><span style="width:96%;background:linear-gradient(90deg,var(--forge),#e5c07b)"></span></div><span class="dept-pct">9,204</span></div>
+            <div class="dept-row"><span>Kalinganagar</span><div class="dept-bar"><span style="width:88%;background:linear-gradient(90deg,var(--molten),var(--ember))"></span></div><span class="dept-pct">8,412</span></div>
+            <div class="dept-row"><span>Meramandali</span><div class="dept-bar"><span style="width:74%;background:linear-gradient(90deg,var(--steel),var(--steel-2))"></span></div><span class="dept-pct">7,105</span></div>
+            <div class="dept-row"><span>Angul</span><div class="dept-bar"><span style="width:62%"></span></div><span class="dept-pct">5,920</span></div>
+            <div class="dept-row"><span>IJmuiden (NL)</span><div class="dept-bar"><span style="width:54%"></span></div><span class="dept-pct">5,144</span></div>
+            <div class="dept-row"><span>Port Talbot (UK)</span><div class="dept-bar"><span style="width:41%"></span></div><span class="dept-pct">3,902</span></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">Hall of <em>Fame</em></div><span class="panel-meta">All-time</span></div>
+            <div class="feed-item">
+              <div class="feed-ico badge">🏆</div>
+              <div class="feed-text"><strong>Ravi Srinivasan</strong><div style="font-size:11px;color:var(--ink-3)">3× Forge Champion</div></div>
+              <div class="feed-time">342K</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-ico badge">🥇</div>
+              <div class="feed-text"><strong>K. Venkataraman</strong><div style="font-size:11px;color:var(--ink-3)">Retired · Lifetime: 418K XP</div></div>
+              <div class="feed-time">418K</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-ico badge">⚔️</div>
+              <div class="feed-text"><strong>Debashree Banerjee</strong><div style="font-size:11px;color:var(--ink-3)">Patent Series Master</div></div>
+              <div class="feed-time">289K</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PROFILE ========== -->
+    <div class="view" id="view-profile">
+      <div class="crumbs">Forge <span>›</span> My Profile</div>
+
+      <div class="profile-hero">
+        <div class="profile-avatar">AR<div class="lvl-badge">12</div></div>
+        <div>
+          <div class="profile-name">Arjun Raghavan</div>
+          <div class="profile-role">Senior Metallurgist · Kalinganagar Plant · Joined Jun 2018</div>
+          <div class="profile-tags">
+            <span class="pill hot">◆ Forge Tier V</span>
+            <span class="pill">Mentor · 8 mentees</span>
+            <span class="pill good">● Active streak 47 days</span>
+            <span class="pill">Rank #5 globally</span>
+          </div>
+        </div>
+        <div class="xp-meter">
+          <strong>39,812</strong>
+          <span>Lifetime XP</span>
+          <div class="xp-progress"><span style="width:78%"></span></div>
+          <div class="xp-next">2,188 XP to Level 13</div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="mini-stat"><div class="mini-stat-val">47</div><div class="mini-stat-lbl">Quests Cleared</div></div>
+        <div class="mini-stat"><div class="mini-stat-val">23</div><div class="mini-stat-lbl">Badges Earned</div></div>
+        <div class="mini-stat"><div class="mini-stat-val">94%</div><div class="mini-stat-lbl">Avg. Accuracy</div></div>
+        <div class="mini-stat"><div class="mini-stat-val">127h</div><div class="mini-stat-lbl">Learning Time</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">XP <em>history</em> — last 6 months</div><span class="panel-meta">Daily</span></div>
+          <div class="chart-wrap"><canvas id="xpChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Competency <em>map</em></div></div>
+          <div class="chart-wrap"><canvas id="profileRadar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Recent <em>activity</em></div></div>
+          <div class="timeline">
+            <div class="tl-item"><div class="tl-time">Today · 09:42</div><div class="tl-title">Completed Chapter 3 — Blast Furnace Mastery</div><div class="tl-meta">+450 XP · 94% accuracy · Cohort best: 91%</div></div>
+            <div class="tl-item"><div class="tl-time">Yesterday</div><div class="tl-title">Earned badge: Process Safety Veteran</div><div class="tl-meta">Elite tier · 142 earners globally</div></div>
+            <div class="tl-item"><div class="tl-time">Apr 14</div><div class="tl-title">Mentored S. Pradhan through onboarding quest</div><div class="tl-meta">+200 mentor XP</div></div>
+            <div class="tl-item"><div class="tl-time">Apr 12</div><div class="tl-title">Led team "Iron Forge" to 1st in weekly challenge</div><div class="tl-meta">+1,100 XP (team share)</div></div>
+            <div class="tl-item"><div class="tl-time">Apr 09</div><div class="tl-title">Achieved top 8% on adaptive assessment</div><div class="tl-meta">Comp: Operational Judgment</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Recommended <em>for you</em></div><span class="panel-meta">Based on gaps</span></div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="quest" style="display:grid;grid-template-columns:80px 1fr;gap:14px">
+              <div class="quest-hero digital" style="height:auto;border-radius:12px 0 0 12px"></div>
+              <div style="padding:14px 14px 14px 0">
+                <div class="quest-title" style="font-size:15px">AI for Process Optimization</div>
+                <div class="quest-desc" style="min-height:auto;margin-bottom:6px">Close your Digital Fluency gap</div>
+                <div class="quest-stats"><span>8h · Journeyman</span><span class="xp">+1,050 XP</span></div>
+              </div>
+            </div>
+            <div class="quest" style="display:grid;grid-template-columns:80px 1fr;gap:14px">
+              <div class="quest-hero leadership" style="height:auto;border-radius:12px 0 0 12px"></div>
+              <div style="padding:14px 14px 14px 0">
+                <div class="quest-title" style="font-size:15px">The 1 AM Call</div>
+                <div class="quest-desc" style="min-height:auto;margin-bottom:6px">Prep for your L13 promotion cycle</div>
+                <div class="quest-stats"><span>5h · Master</span><span class="xp">+1,800 XP</span></div>
+              </div>
+            </div>
+            <div class="quest" style="display:grid;grid-template-columns:80px 1fr;gap:14px">
+              <div class="quest-hero sustain" style="height:auto;border-radius:12px 0 0 12px"></div>
+              <div style="padding:14px 14px 14px 0">
+                <div class="quest-title" style="font-size:15px">Pathway to Net-Zero</div>
+                <div class="quest-desc" style="min-height:auto;margin-bottom:6px">Strategic capability for L12+</div>
+                <div class="quest-stats"><span>6h · Master</span><span class="xp">+1,400 XP</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== ANALYTICS ========== -->
+    <div class="view" id="view-analytics">
+      <div class="crumbs">Forge <span>›</span> Analytics</div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Performance <em>Analytics</em></h1>
+          <p class="page-sub">Cohort-level and organization-level intelligence. For HR business partners, plant heads, and learning architects.</p>
+        </div>
+        <div class="segment">
+          <button class="active">Org-wide</button>
+          <button>By Plant</button>
+          <button>By Function</button>
+          <button>By Role Band</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Completion <em>by function</em></div><span class="panel-meta">vs. target</span></div>
+          <div class="chart-wrap"><canvas id="funcChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Engagement <em>heatmap</em></div><span class="panel-meta">hours active · plant × function</span></div>
+          <div class="heatmap">
+            <div></div>
+            <div class="hm-head">Safety</div><div class="hm-head">Technical</div><div class="hm-head">Leadership</div><div class="hm-head">Digital</div><div class="hm-head">Sustain.</div><div class="hm-head">HR</div>
+            <div class="hm-row-label">Jamshedpur</div>
+              <div class="hm-cell" style="background:#7a1d02">942</div><div class="hm-cell" style="background:#9a2e0c">1420</div><div class="hm-cell" style="background:#d14e00">1820</div><div class="hm-cell" style="background:#c0460a">1680</div><div class="hm-cell" style="background:#6a1a02">740</div><div class="hm-cell" style="background:#3e1102">410</div>
+            <div class="hm-row-label">Kalinganagar</div>
+              <div class="hm-cell" style="background:#8a2706">1080</div><div class="hm-cell" style="background:#c0460a">1620</div><div class="hm-cell" style="background:#a13616">1320</div><div class="hm-cell" style="background:#d14e00">1780</div><div class="hm-cell" style="background:#9a2e0c">1140</div><div class="hm-cell" style="background:#3e1102">380</div>
+            <div class="hm-row-label">Meramandali</div>
+              <div class="hm-cell" style="background:#6a1a02">720</div><div class="hm-cell" style="background:#8a2706">1020</div><div class="hm-cell" style="background:#4e1402">520</div><div class="hm-cell" style="background:#9a2e0c">1210</div><div class="hm-cell" style="background:#4e1402">540</div><div class="hm-cell" style="background:#2a0c01">280</div>
+            <div class="hm-row-label">Angul</div>
+              <div class="hm-cell" style="background:#4e1402">490</div><div class="hm-cell" style="background:#6a1a02">680</div><div class="hm-cell" style="background:#3e1102">380</div><div class="hm-cell" style="background:#4e1402">560</div><div class="hm-cell" style="background:#3e1102">420</div><div class="hm-cell" style="background:#2a0c01">210</div>
+            <div class="hm-row-label">IJmuiden</div>
+              <div class="hm-cell" style="background:#3e1102">360</div><div class="hm-cell" style="background:#6a1a02">780</div><div class="hm-cell" style="background:#4e1402">510</div><div class="hm-cell" style="background:#6a1a02">690</div><div class="hm-cell" style="background:#8a2706">980</div><div class="hm-cell" style="background:#2a0c01">240</div>
+            <div class="hm-row-label">Port Talbot</div>
+              <div class="hm-cell" style="background:#2a0c01">210</div><div class="hm-cell" style="background:#4e1402">490</div><div class="hm-cell" style="background:#3e1102">340</div><div class="hm-cell" style="background:#3e1102">410</div><div class="hm-cell" style="background:#6a1a02">720</div><div class="hm-cell" style="background:#2a0c01">180</div>
+            <div class="hm-row-label">Corporate</div>
+              <div class="hm-cell" style="background:#2a0c01">180</div><div class="hm-cell" style="background:#3e1102">320</div><div class="hm-cell" style="background:#a13616">1380</div><div class="hm-cell" style="background:#8a2706">1020</div><div class="hm-cell" style="background:#4e1402">560</div><div class="hm-cell" style="background:#6a1a02">740</div>
+          </div>
+          <div class="legend" style="margin-top:14px">
+            <div class="legend-item"><span class="legend-dot" style="background:#2a0c01"></span>Low</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#6a1a02"></span>Medium</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#c0460a"></span>High</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--molten)"></span>Very High</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Cohort <em>performance</em> table</div><button class="btn">Export CSV</button></div>
+        <table>
+          <thead><tr><th>Cohort</th><th>Plant</th><th>Members</th><th>Avg. Level</th><th>Completion</th><th>Avg. XP</th><th>Top Skill</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Monsoon '26</strong></td><td>Jamshedpur</td><td>4,218</td><td>L6.8</td><td>92%</td><td>18,420</td><td>Safety</td><td><span class="pill good">● On track</span></td></tr>
+            <tr><td><strong>Monsoon '26</strong></td><td>Kalinganagar</td><td>3,910</td><td>L7.1</td><td>88%</td><td>21,104</td><td>Technical</td><td><span class="pill good">● On track</span></td></tr>
+            <tr><td><strong>Monsoon '26</strong></td><td>Meramandali</td><td>2,840</td><td>L6.2</td><td>81%</td><td>16,230</td><td>Safety</td><td><span class="pill warn">◐ Watch</span></td></tr>
+            <tr><td><strong>Summer '25</strong></td><td>Angul</td><td>1,920</td><td>L5.9</td><td>74%</td><td>14,010</td><td>Digital</td><td><span class="pill warn">◐ Watch</span></td></tr>
+            <tr><td><strong>Summer '25</strong></td><td>IJmuiden</td><td>1,610</td><td>L8.2</td><td>86%</td><td>24,920</td><td>Sustainability</td><td><span class="pill good">● On track</span></td></tr>
+            <tr><td><strong>Leadership '26</strong></td><td>Corporate</td><td>240</td><td>L12.4</td><td>94%</td><td>32,100</td><td>Leadership</td><td><span class="pill hot">◆ Stellar</span></td></tr>
+            <tr><td><strong>Apprentice '26</strong></td><td>Jamshedpur</td><td>680</td><td>L2.1</td><td>68%</td><td>4,210</td><td>Safety</td><td><span class="pill warn">◐ Watch</span></td></tr>
+            <tr><td><strong>Digital Tigers</strong></td><td>Multi-site</td><td>410</td><td>L9.4</td><td>91%</td><td>27,800</td><td>Digital</td><td><span class="pill hot">◆ Stellar</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========== SKILLS ========== -->
+    <div class="view" id="view-skills">
+      <div class="crumbs">Forge <span>›</span> Skill Matrix</div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Capability <em>Matrix</em></h1>
+          <p class="page-sub">Mapped against Tata Steel's 6-pillar capability framework. Every competency tracked from novice to master.</p>
+        </div>
+        <div class="segment">
+          <button class="active">Individual</button>
+          <button>Team</button>
+          <button>Function</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Your <em>capability</em> profile</div></div>
+          <div class="chart-wrap tall"><canvas id="bigRadar"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Growth <em>trajectory</em></div><span class="panel-meta">18 months</span></div>
+          <div class="chart-wrap tall"><canvas id="trajChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Skill <em>breakdown</em></div><span class="panel-meta">Self-assessed + manager-verified + quest-proven</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:24px 40px">
+          <div>
+            <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px">◆ Process Metallurgy</div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Phase Diagrams</span><div class="dept-bar"><span style="width:92%;background:var(--molten)"></span></div><span class="dept-pct">92</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Casting Control</span><div class="dept-bar"><span style="width:88%;background:var(--molten)"></span></div><span class="dept-pct">88</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Rolling Mechanics</span><div class="dept-bar"><span style="width:74%;background:var(--ember)"></span></div><span class="dept-pct">74</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Heat Treatment</span><div class="dept-bar"><span style="width:81%;background:var(--molten)"></span></div><span class="dept-pct">81</span></div>
+          </div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px">◆ Leadership & People</div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Team Coaching</span><div class="dept-bar"><span style="width:78%;background:var(--forge)"></span></div><span class="dept-pct">78</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Difficult Conversations</span><div class="dept-bar"><span style="width:62%;background:var(--ember)"></span></div><span class="dept-pct">62</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Strategic Vision</span><div class="dept-bar"><span style="width:54%;background:var(--ember)"></span></div><span class="dept-pct">54</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Change Leadership</span><div class="dept-bar"><span style="width:48%;background:var(--ember)"></span></div><span class="dept-pct">48</span></div>
+          </div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px">◆ Safety & Compliance</div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Zero Harm Protocol</span><div class="dept-bar"><span style="width:96%;background:var(--good)"></span></div><span class="dept-pct">96</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Incident Response</span><div class="dept-bar"><span style="width:89%;background:var(--molten)"></span></div><span class="dept-pct">89</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Regulatory Audit</span><div class="dept-bar"><span style="width:72%;background:var(--ember)"></span></div><span class="dept-pct">72</span></div>
+          </div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px">◆ Digital Fluency</div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Data Interpretation</span><div class="dept-bar"><span style="width:74%;background:var(--ember)"></span></div><span class="dept-pct">74</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>AI / ML basics</span><div class="dept-bar"><span style="width:42%;background:var(--bad)"></span></div><span class="dept-pct">42</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Process Automation</span><div class="dept-bar"><span style="width:58%;background:var(--ember)"></span></div><span class="dept-pct">58</span></div>
+            <div class="dept-row" style="grid-template-columns:160px 1fr 40px"><span>Industry 4.0 Systems</span><div class="dept-bar"><span style="width:51%;background:var(--ember)"></span></div><span class="dept-pct">51</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== BADGES ========== -->
+    <div class="view" id="view-badges">
+      <div class="crumbs">Forge <span>›</span> Badges & Titles</div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Badges & <em>Titles</em></h1>
+          <p class="page-sub">Each badge represents a verified, on-the-job capability. Three tiers: Bronze · Elite · Legend. Titles unlock at major career inflection points.</p>
+        </div>
+        <div class="segment">
+          <button class="active">All</button>
+          <button>Earned (23)</button>
+          <button>In progress (4)</button>
+          <button>Locked</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="panel-header"><div class="panel-title">Earned <em>badges</em></div><span class="panel-meta">23 of 84</span></div>
+        <div class="badge-grid">
+          <div class="badge legend"><div class="badge-ico">🔥</div><div class="badge-name">Furnace Sage</div><div class="badge-tier">Legend</div></div>
+          <div class="badge elite"><div class="badge-ico">⚒️</div><div class="badge-name">Forge Master</div><div class="badge-tier">Elite</div></div>
+          <div class="badge elite"><div class="badge-ico">🛡️</div><div class="badge-name">Safety Veteran</div><div class="badge-tier">Elite</div></div>
+          <div class="badge"><div class="badge-ico">📊</div><div class="badge-name">Data Reader</div><div class="badge-tier">Bronze</div></div>
+          <div class="badge"><div class="badge-ico">🧪</div><div class="badge-name">Alloy Analyst</div><div class="badge-tier">Bronze</div></div>
+          <div class="badge"><div class="badge-ico">🎯</div><div class="badge-name">Six Sigma Green</div><div class="badge-tier">Bronze</div></div>
+          <div class="badge elite"><div class="badge-ico">⚡</div><div class="badge-name">Speed Forger</div><div class="badge-tier">Elite</div></div>
+          <div class="badge"><div class="badge-ico">🤝</div><div class="badge-name">Mentor I</div><div class="badge-tier">Bronze</div></div>
+          <div class="badge"><div class="badge-ico">🎓</div><div class="badge-name">Learner's Mind</div><div class="badge-tier">Bronze</div></div>
+          <div class="badge"><div class="badge-ico">🔧</div><div class="badge-name">Tool Whisperer</div><div class="badge-tier">Bronze</div></div>
+          <div class="badge elite"><div class="badge-ico">⚖️</div><div class="badge-name">Balanced Judge</div><div class="badge-tier">Elite</div></div>
+          <div class="badge"><div class="badge-ico">🌱</div><div class="badge-name">Green Initiate</div><div class="badge-tier">Bronze</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">In <em>progress</em></div></div>
+        <div class="badge-grid">
+          <div class="badge locked"><div class="badge-ico">🏆</div><div class="badge-name">Net-Zero Pioneer</div><div class="badge-tier">Legend · 42%</div></div>
+          <div class="badge locked"><div class="badge-ico">🧠</div><div class="badge-name">AI Strategist</div><div class="badge-tier">Elite · 28%</div></div>
+          <div class="badge locked"><div class="badge-ico">🎖️</div><div class="badge-name">Crisis Commander</div><div class="badge-tier">Legend · 18%</div></div>
+          <div class="badge locked"><div class="badge-ico">⭐</div><div class="badge-name">Six Sigma Black</div><div class="badge-tier">Elite · 64%</div></div>
+          <div class="badge locked"><div class="badge-ico">🔬</div><div class="badge-name">Patent Holder</div><div class="badge-tier">Legend · 0%</div></div>
+          <div class="badge locked"><div class="badge-ico">👑</div><div class="badge-name">Plant Head</div><div class="badge-tier">Title · locked</div></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      ◆ FORGE · Internal L&D Platform · Tata Steel Learning Academy · v4.2.0 · © 2026
+    </footer>
+
+  </main>
+</div>
+
+<script>
+// ============== NAV ==============
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    const view = item.dataset.view;
+    if(!view) return;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    const target = document.getElementById('view-'+view);
+    if(target){target.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'})}
+  });
+});
+
+// ============== SEGMENT BUTTONS ==============
+document.querySelectorAll('.segment').forEach(seg=>{
+  seg.addEventListener('click', e=>{
+    if(e.target.tagName==='BUTTON'){
+      seg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      e.target.classList.add('active');
+    }
+  });
+});
+
+// ============== CHART DEFAULTS ==============
+Chart.defaults.color = '#8a93a3';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.borderColor = '#252d3c';
+
+const MOLTEN = '#ff6b1a';
+const EMBER = '#ffc56b';
+const STEEL = '#5b8cb8';
+const FORGE = '#d9a85a';
+const GOOD = '#4ade80';
+
+// ======== PULSE CHART ========
+new Chart(document.getElementById('pulseChart'), {
+  type:'line',
+  data:{
+    labels:['Mar 17','Mar 19','Mar 21','Mar 23','Mar 25','Mar 27','Mar 29','Mar 31','Apr 02','Apr 04','Apr 06','Apr 08','Apr 10','Apr 12','Apr 14','Apr 16'],
+    datasets:[
+      {label:'Quests',data:[410,520,490,610,720,680,820,910,870,1020,1140,1080,1250,1320,1410,1520],borderColor:MOLTEN,backgroundColor:'rgba(255,107,26,0.15)',fill:true,tension:0.4,borderWidth:2,pointRadius:0,pointHoverRadius:6},
+      {label:'Sessions',data:[2100,2400,2280,2520,2720,2610,2920,3140,2980,3320,3510,3480,3720,3910,4080,4220],borderColor:STEEL,backgroundColor:'rgba(91,140,184,0.1)',fill:true,tension:0.4,borderWidth:2,pointRadius:0,pointHoverRadius:6,yAxisID:'y1'},
+      {label:'XP (k)',data:[120,145,138,168,198,182,224,256,242,284,312,298,342,372,398,428],borderColor:FORGE,borderDash:[4,4],fill:false,tension:0.4,borderWidth:2,pointRadius:0,pointHoverRadius:6}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#0a0d12',borderColor:'#252d3c',borderWidth:1,padding:12}},
+    scales:{
+      x:{grid:{color:'rgba(37,45,60,0.3)'},ticks:{maxRotation:0}},
+      y:{grid:{color:'rgba(37,45,60,0.3)'}},
+      y1:{position:'right',grid:{display:false},ticks:{display:false}}
+    }
+  }
+});
+
+// ======== SKILL RADAR ========
+new Chart(document.getElementById('skillRadar'), {
+  type:'radar',
+  data:{
+    labels:['Safety','Technical','Leadership','Digital','Sustain.','Quality'],
+    datasets:[{
+      data:[92,84,68,58,71,86],
+      backgroundColor:'rgba(255,107,26,0.15)',borderColor:MOLTEN,borderWidth:2,
+      pointBackgroundColor:MOLTEN,pointRadius:3
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{r:{angleLines:{color:'rgba(37,45,60,0.4)'},grid:{color:'rgba(37,45,60,0.4)'},pointLabels:{font:{size:10}},ticks:{display:false,max:100,min:0}}}
+  }
+});
+
+// ======== RETENTION ========
+new Chart(document.getElementById('retentionChart'), {
+  type:'bar',
+  data:{
+    labels:['W1','W2','W3','W4','W5','W6','W7','W8'],
+    datasets:[{data:[100,94,88,83,79,76,74,72],backgroundColor:ctx=>{
+      const c=ctx.chart.ctx.createLinearGradient(0,0,0,180);
+      c.addColorStop(0,MOLTEN);c.addColorStop(1,'rgba(255,107,26,0.3)');return c;
+    },borderRadius:4,borderSkipped:false}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(37,45,60,0.3)'},min:0,max:100}}}
+});
+
+// ======== DIFFICULTY ========
+new Chart(document.getElementById('diffChart'), {
+  type:'line',
+  data:{
+    labels:['Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q10','Q11','Q12'],
+    datasets:[{data:[30,38,48,62,72,68,78,85,92,88,94,97],borderColor:MOLTEN,backgroundColor:'rgba(255,107,26,0.12)',fill:true,tension:0.4,borderWidth:2,pointRadius:3,pointBackgroundColor:MOLTEN}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(37,45,60,0.3)'},max:100,ticks:{callback:v=>v+'%'}}}}
+});
+
+// ======== BENCH ========
+new Chart(document.getElementById('benchChart'), {
+  type:'bar',
+  data:{
+    labels:['Bottom 25%','25–50%','50–75%','Top 25%','Top 10%','Top 5%','You'],
+    datasets:[{data:[12,18,25,22,12,7,4],backgroundColor:(ctx)=>ctx.dataIndex===6?MOLTEN:'rgba(91,140,184,0.5)',borderRadius:3,borderSkipped:false}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{display:false}}}
+});
+
+// ======== XP CHART ========
+new Chart(document.getElementById('xpChart'),{
+  type:'line',
+  data:{
+    labels:['Nov','Dec','Jan','Feb','Mar','Apr'],
+    datasets:[{data:[21200,24100,27500,31200,35100,39812],borderColor:EMBER,backgroundColor:(ctx)=>{const c=ctx.chart.ctx.createLinearGradient(0,0,0,260);c.addColorStop(0,'rgba(255,197,107,0.35)');c.addColorStop(1,'rgba(255,197,107,0)');return c;},fill:true,tension:0.4,borderWidth:2.5,pointRadius:4,pointBackgroundColor:EMBER}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(37,45,60,0.3)'}}}}
+});
+
+// ======== PROFILE RADAR ========
+new Chart(document.getElementById('profileRadar'),{
+  type:'radar',
+  data:{
+    labels:['Metallurgy','Safety','Leadership','Digital','Sustainability','Communication','Judgment','Quality'],
+    datasets:[
+      {label:'You',data:[88,92,62,58,68,72,84,86],backgroundColor:'rgba(255,107,26,0.2)',borderColor:MOLTEN,borderWidth:2,pointBackgroundColor:MOLTEN,pointRadius:3},
+      {label:'L12 cohort avg',data:[78,82,74,64,62,70,76,74],backgroundColor:'rgba(91,140,184,0.1)',borderColor:STEEL,borderWidth:1.5,borderDash:[4,3],pointBackgroundColor:STEEL,pointRadius:2}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{r:{angleLines:{color:'rgba(37,45,60,0.4)'},grid:{color:'rgba(37,45,60,0.4)'},pointLabels:{font:{size:10}},ticks:{display:false,max:100}}}}
+});
+
+// ======== FUNC CHART ========
+new Chart(document.getElementById('funcChart'),{
+  type:'bar',
+  data:{
+    labels:['Operations','Safety','R&D','Engineering','Supply Chain','Finance','HR','Corp.'],
+    datasets:[
+      {label:'Completion %',data:[94,91,88,82,76,71,68,54],backgroundColor:(ctx)=>{const c=ctx.chart.ctx.createLinearGradient(0,0,0,260);c.addColorStop(0,MOLTEN);c.addColorStop(1,'rgba(255,107,26,0.3)');return c;},borderRadius:4,borderSkipped:false},
+      {label:'Target',data:[85,85,85,85,85,85,85,85],type:'line',borderColor:EMBER,borderDash:[4,4],pointRadius:0,borderWidth:1.5}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(37,45,60,0.3)'},max:100,ticks:{callback:v=>v+'%'}}}}
+});
+
+// ======== BIG RADAR (skills view) ========
+new Chart(document.getElementById('bigRadar'),{
+  type:'radar',
+  data:{
+    labels:['Metallurgy','Process Safety','Leadership','Digital/AI','Sustainability','Quality/Six Sigma','Communication','Judgment','Mentorship','Strategic Thinking'],
+    datasets:[
+      {label:'Your level',data:[88,92,62,58,68,82,72,84,76,54],backgroundColor:'rgba(255,107,26,0.18)',borderColor:MOLTEN,borderWidth:2.5,pointBackgroundColor:MOLTEN,pointRadius:4},
+      {label:'Role target (L12)',data:[85,88,80,72,75,80,78,85,80,72],backgroundColor:'rgba(217,168,90,0.08)',borderColor:FORGE,borderWidth:1.5,borderDash:[5,3],pointBackgroundColor:FORGE,pointRadius:2}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12,padding:14}}},scales:{r:{angleLines:{color:'rgba(37,45,60,0.4)'},grid:{color:'rgba(37,45,60,0.4)'},pointLabels:{font:{size:11}},ticks:{display:false,max:100}}}}
+});
+
+// ======== TRAJ CHART ========
+new Chart(document.getElementById('trajChart'),{
+  type:'line',
+  data:{
+    labels:['M1','M3','M6','M9','M12','M15','M18'],
+    datasets:[
+      {label:'Metallurgy',data:[72,76,80,83,85,87,88],borderColor:MOLTEN,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:MOLTEN},
+      {label:'Leadership',data:[38,42,48,52,57,60,62],borderColor:STEEL,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:STEEL},
+      {label:'Digital',data:[28,32,38,45,50,54,58],borderColor:EMBER,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:EMBER},
+      {label:'Sustainability',data:[42,48,54,58,62,65,68],borderColor:GOOD,tension:0.35,borderWidth:2,pointRadius:3,pointBackgroundColor:GOOD}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:12}}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(37,45,60,0.3)'},max:100,ticks:{callback:v=>v+''}}}}
+});
+
+</script>
+</body>
+</html>

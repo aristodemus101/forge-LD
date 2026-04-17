@@ -436,6 +436,37 @@
   .learning-tile p{font-size:12px;color:var(--ink-2);line-height:1.5}
   .learning-tile strong{font-family:'Fraunces',serif;font-size:28px;color:var(--ink-0);display:block;margin-bottom:6px}
 
+  .research-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .research-item{padding:12px;border:1px solid var(--line-soft);border-radius:10px;background:var(--bg-1)}
+  .research-item h4{font-size:12px;color:var(--ink-1);margin-bottom:5px}
+  .research-item p{font-size:12px;color:var(--ink-2);line-height:1.5}
+  .lvl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  .lvl-card{padding:14px;border:1px solid var(--line-soft);border-radius:10px;background:linear-gradient(180deg,var(--bg-1),var(--bg-2))}
+  .lvl-card h4{font-size:13px;margin-bottom:8px}
+  .lvl-card p{font-size:12px;color:var(--ink-2);line-height:1.45;margin-bottom:10px}
+
+  .action-drawer{
+    position:fixed;right:-440px;top:0;height:100vh;width:420px;z-index:30;
+    background:linear-gradient(180deg,var(--bg-1),var(--bg-2));border-left:1px solid var(--line-soft);
+    box-shadow:-10px 0 30px rgba(26,36,51,.15);transition:right .28s ease;
+    display:flex;flex-direction:column;
+  }
+  .action-drawer.open{right:0}
+  .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 14px;border-bottom:1px solid var(--line-soft)}
+  .drawer-head h3{font-family:'Fraunces',serif;font-size:24px;font-weight:500;letter-spacing:-.02em}
+  .drawer-body{padding:16px 18px 24px;overflow:auto}
+  .drawer-body p{font-size:13px;color:var(--ink-2);line-height:1.6;margin-bottom:12px}
+  .drawer-meta{font-size:11px;color:var(--ink-3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+  .drawer-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .drawer-list div{padding:10px;border:1px solid var(--line-soft);border-radius:8px;background:var(--bg-1);font-size:12px;color:var(--ink-1)}
+
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(24px);
+    background:#1f2b3d;color:#fff;font-size:12px;padding:10px 14px;border-radius:10px;z-index:40;
+    opacity:0;pointer-events:none;transition:all .2s ease;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
   /* ------------------ Scrollbar ------------------ */
   ::-webkit-scrollbar{width:8px;height:8px}
   ::-webkit-scrollbar-track{background:var(--bg-0)}
@@ -446,12 +477,14 @@
     .kpi-grid, .grid-4{grid-template-columns:repeat(2,1fr)}
     .grid-2, .grid-3, .quest-grid{grid-template-columns:1fr}
     .tile-grid{grid-template-columns:1fr 1fr}
+    .lvl-grid,.research-list{grid-template-columns:1fr}
     .badge-grid{grid-template-columns:repeat(4,1fr)}
     .app{grid-template-columns:1fr}
     aside{display:none}
   }
   @media(max-width:700px){
     .tile-grid{grid-template-columns:1fr}
+    .action-drawer{width:100%;right:-100%}
   }
 </style>
 </head>
@@ -734,6 +767,12 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Research-grounded <em>learning model</em></div><span class="panel-meta">Benchmarks and reports</span></div>
+        <div class="research-list" id="researchList"></div>
+        <div class="lvl-grid" id="levelGrid"></div>
       </div>
     </div>
 
@@ -1327,6 +1366,16 @@
       </div>
     </div>
 
+    <div class="action-drawer" id="actionDrawer">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">Action</h3>
+        <button class="btn" id="closeDrawerBtn">Close</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+
+    <div class="toast" id="actionToast"></div>
+
     <footer>
       ◆ FORGE · Internal L&D Platform · Tata Steel Learning Academy · v4.2.0 · © 2026
     </footer>
@@ -1364,11 +1413,270 @@ Chart.defaults.font.family = "'Inter', sans-serif";
 Chart.defaults.font.size = 11;
 Chart.defaults.borderColor = '#d7e0ec';
 
+const appMetadata = {
+  reports:[
+    {
+      source:'WEF Future of Jobs Report 2025',
+      finding:'Analytical thinking, resilience, and AI literacy are leading skill priorities across industries.',
+      productAction:'Level 2 and above include decision scenarios and AI-assisted workflows.'
+    },
+    {
+      source:'LinkedIn Workplace Learning Report 2025',
+      finding:'Organizations with clear internal mobility pathways show stronger retention and completion rates.',
+      productAction:'The platform maps learning levels to role progression checkpoints.'
+    },
+    {
+      source:'Deloitte Global Human Capital Trends 2024',
+      finding:'Capability academies with manager-led practice loops improve workforce readiness.',
+      productAction:'Mission board includes mentor-reviewed assignments and manager checkpoints.'
+    },
+    {
+      source:'ATD State of the Industry 2024',
+      finding:'Blended, cohort-based learning consistently outperforms one-format delivery.',
+      productAction:'Each level combines courses, simulations, games, and timed missions.'
+    }
+  ],
+  levels:{
+    L1:{
+      title:'Level 1 · Foundation',
+      target:'Onboarding and compliance readiness',
+      elements:['4 core courses','2 micro-games','1 starter mission'],
+      completion:'Median 3.2 weeks'
+    },
+    L2:{
+      title:'Level 2 · Core Operator Skills',
+      target:'Role-specific technical confidence',
+      elements:['6 courses','3 simulations','2 scored missions'],
+      completion:'Median 5.1 weeks'
+    },
+    L3:{
+      title:'Level 3 · Advanced Application',
+      target:'Independent execution under variable scenarios',
+      elements:['5 advanced modules','4 games','project mission'],
+      completion:'Median 6.4 weeks'
+    },
+    L4:{
+      title:'Level 4 · Expert and Mentor',
+      target:'Cross-team leadership and coaching',
+      elements:['Strategic labs','live challenge board','mentorship mission'],
+      completion:'Median 8.0 weeks'
+    }
+  }
+};
+
+const actionDrawer = document.getElementById('actionDrawer');
+const drawerTitle = document.getElementById('drawerTitle');
+const drawerBody = document.getElementById('drawerBody');
+const actionToast = document.getElementById('actionToast');
+
+function openDrawer(title, html){
+  drawerTitle.textContent = title;
+  drawerBody.innerHTML = html;
+  actionDrawer.classList.add('open');
+}
+
+function closeDrawer(){
+  actionDrawer.classList.remove('open');
+}
+
+function showToast(message){
+  actionToast.textContent = message;
+  actionToast.classList.add('show');
+  window.clearTimeout(showToast._t);
+  showToast._t = window.setTimeout(()=>actionToast.classList.remove('show'), 1600);
+}
+
+function activateView(view){
+  const target = document.getElementById('view-'+view);
+  if(!target) return;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navTarget = document.querySelector(`.nav-item[data-view="${view}"]`);
+  if(navTarget) navTarget.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderResearchPanels(){
+  const list = document.getElementById('researchList');
+  const levelGrid = document.getElementById('levelGrid');
+  if(!list || !levelGrid) return;
+
+  list.innerHTML = appMetadata.reports.map(r=>`
+    <div class="research-item">
+      <h4>${r.source}</h4>
+      <p><strong>Finding:</strong> ${r.finding}</p>
+      <p><strong>In platform:</strong> ${r.productAction}</p>
+    </div>
+  `).join('');
+
+  levelGrid.innerHTML = Object.entries(appMetadata.levels).map(([key, lvl])=>`
+    <div class="lvl-card">
+      <h4>${lvl.title}</h4>
+      <p>${lvl.target}</p>
+      <button class="btn" data-level="${key}">Open ${key} Plan</button>
+    </div>
+  `).join('');
+}
+
+function showLevelPlan(levelKey){
+  const lvl = appMetadata.levels[levelKey];
+  if(!lvl) return;
+  const next = {L1:'L2',L2:'L3',L3:'L4',L4:'L1'}[levelKey];
+  openDrawer(lvl.title, `
+    <div class="drawer-meta">3-4 level progression model</div>
+    <p><strong>Outcome:</strong> ${lvl.target}</p>
+    <div class="drawer-list">
+      ${lvl.elements.map(x=>`<div>${x}</div>`).join('')}
+    </div>
+    <p><strong>Expected completion:</strong> ${lvl.completion}</p>
+    <button class="btn btn-primary" data-level-next="${next}">Open ${next} Plan</button>
+  `);
+}
+
+function showQuestDetails(questEl){
+  const title = questEl.querySelector('.quest-title')?.textContent?.trim() || 'Learning Quest';
+  const desc = questEl.querySelector('.quest-desc')?.textContent?.trim() || 'Practice and evaluate skill growth.';
+  const level = questEl.querySelector('.quest-level')?.textContent?.trim() || 'Level path';
+  openDrawer(title, `
+    <div class="drawer-meta">Quest action center</div>
+    <p>${desc}</p>
+    <div class="drawer-list">
+      <div><strong>Mapped level:</strong> ${level}</div>
+      <div><strong>Activities:</strong> 2 modules, 1 simulation, 1 checkpoint</div>
+      <div><strong>Estimated effort:</strong> 4-6 hours</div>
+    </div>
+    <button class="btn btn-primary">Start Quest</button>
+  `);
+}
+
+function handleButtonAction(btn){
+  const label = btn.textContent.replace(/\s+/g,' ').trim();
+  const low = label.toLowerCase();
+
+  if(btn.dataset.level){
+    showLevelPlan(btn.dataset.level);
+    return;
+  }
+  if(btn.dataset.levelNext){
+    showLevelPlan(btn.dataset.levelNext);
+    return;
+  }
+
+  if(btn.closest('.segment')){
+    if(low.includes('demo platform')) activateView('overview');
+    else if(low.includes('employee')) activateView('employee');
+    else if(low.includes('learn') || low.includes('train')) activateView('learntrain');
+    else showToast(`View updated: ${label}`);
+    return;
+  }
+
+  if(low.includes('new quest')){
+    openDrawer('Create New Quest', '<p>Quest template initialized. Add objective, mapped competency, and scoring rules.</p><div class="drawer-list"><div>Step 1: Pick role band</div><div>Step 2: Attach mission and game nodes</div><div>Step 3: Set XP and completion threshold</div></div>');
+    return;
+  }
+  if(low.includes('start assigned training')){
+    openDrawer('Training Launch', '<p>Your assigned queue is ready. The next priority training is Safe Shift Start (80% complete).</p><button class="btn btn-primary">Resume Training</button>');
+    return;
+  }
+  if(low.includes('browse all paths')){
+    activateView('learntrain');
+    showToast('Learning paths opened');
+    return;
+  }
+  if(low.includes('view all quests')){
+    activateView('quests');
+    showToast('Navigated to Learning Quests');
+    return;
+  }
+  if(low.includes('explain my answer')){
+    openDrawer('Assessment Feedback', '<p>You selected protocol-first verification. This aligns with reliability-first incident response and avoids premature process changes.</p><div class="drawer-list"><div>Why correct: Confirms sensor validity before intervention</div><div>Risk avoided: Unnecessary blast corrections</div><div>Competency gain: Operational Judgment + Data Interpretation</div></div>');
+    return;
+  }
+  if(low.includes('next question')){
+    showToast('Loaded Question 09 (simulated)');
+    return;
+  }
+  if(low.includes('export csv')){
+    showToast('Cohort report export queued (demo action)');
+    return;
+  }
+  if(low.includes('close')){
+    closeDrawer();
+    return;
+  }
+
+  showToast(`Action executed: ${label}`);
+}
+
+function applyQuestFilters(){
+  const view = document.getElementById('view-quests');
+  if(!view) return;
+  const selects = view.querySelectorAll('select');
+  if(selects.length < 2) return;
+  const role = selects[0].value;
+  const difficulty = selects[1].value;
+  let visible = 0;
+
+  view.querySelectorAll('.quest-grid .quest').forEach(q=>{
+    const levelText = (q.querySelector('.quest-level')?.textContent || '').toLowerCase();
+    const roleMatch = role === 'All Role Bands' || levelText.includes(role.toLowerCase().split(' ')[0].replace('–','-'));
+    const diffMatch = difficulty === 'All Difficulty' || levelText.includes(difficulty.toLowerCase());
+    const show = roleMatch && diffMatch;
+    q.style.display = show ? '' : 'none';
+    if(show) visible += 1;
+  });
+  showToast(`Filters applied: ${visible} quests visible`);
+}
+
 const MOLTEN = '#ff6b1a';
 const EMBER = '#ffc56b';
 const STEEL = '#5b8cb8';
 const FORGE = '#d9a85a';
 const GOOD = '#4ade80';
+
+renderResearchPanels();
+
+document.getElementById('closeDrawerBtn')?.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeDrawer(); });
+
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  handleButtonAction(btn);
+});
+
+document.querySelectorAll('#view-quests select').forEach(sel=>{
+  sel.addEventListener('change', applyQuestFilters);
+});
+
+document.querySelectorAll('.quest').forEach(q=>{
+  q.addEventListener('click', ()=>showQuestDetails(q));
+});
+
+document.querySelectorAll('.badge').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const badgeName = b.querySelector('.badge-name')?.textContent || 'Badge';
+    const tier = b.querySelector('.badge-tier')?.textContent || 'Tier';
+    openDrawer(badgeName, `<div class="drawer-meta">Badge details</div><p><strong>${tier}</strong></p><p>This badge tracks demonstrated skill consistency across courses, missions, and game checkpoints.</p>`);
+  });
+});
+
+document.querySelectorAll('tbody tr').forEach(row=>{
+  row.addEventListener('click', ()=>{
+    const cells = row.querySelectorAll('td');
+    if(cells.length === 0) return;
+    openDrawer('Row Details', `<p><strong>${cells[0].textContent.trim()}</strong></p><p>This record can be expanded into competency-level detail in production mode.</p>`);
+  });
+});
+
+document.querySelectorAll('.kpi').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    const label = card.querySelector('.kpi-label')?.textContent?.trim() || 'KPI';
+    const val = card.querySelector('.kpi-val')?.textContent?.trim() || '';
+    openDrawer(label, `<p>Current value: <strong>${val}</strong></p><p>Trend simulation is active with weekly benchmark comparison and target thresholds.</p>`);
+  });
+});
 
 // ======== PULSE CHART ========
 new Chart(document.getElementById('pulseChart'), {

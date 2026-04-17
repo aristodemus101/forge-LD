@@ -604,8 +604,9 @@
       </div>
       <div class="topbar-right">
         <div class="segment" id="langToggle">
-          <button data-lang="en" class="active">English</button>
+          <button data-lang="en">English</button>
           <button data-lang="hi">Hindi</button>
+          <button data-lang="hinglish" class="active">HINGLISH</button>
         </div>
         <div class="segment">
           <button class="active" id="topTabDemo">Demo Platform</button>
@@ -1517,7 +1518,7 @@ const actionDrawer = document.getElementById('actionDrawer');
 const drawerTitle = document.getElementById('drawerTitle');
 const drawerBody = document.getElementById('drawerBody');
 const actionToast = document.getElementById('actionToast');
-let currentLang = 'en';
+let currentLang = 'hinglish';
 
 const i18n = {
   en:{
@@ -1565,8 +1566,164 @@ const i18n = {
     summaryLine3:'3. असेसमेंट मॉड्यूल Duolingo जैसी स्किल-वाइज प्रोग्रेशन देता है।',
     summaryLine4:'4. मैनेजर एक ही जगह पर पूर्णता, सटीकता, मास्टरी और कौशल-विकास ट्रैक कर सकते हैं।',
     summaryLine5:'5. यह डैशबोर्ड सिर्फ कंटेंट देखने के लिए नहीं, बल्कि कार्यस्थल क्षमता निर्माण के लिए बनाया गया है।'
+  },
+  hinglish:{
+    navLabelMain:'Main',
+    navOverview:'Demo Platform',
+    navEmployee:'Employee',
+    navLearnTrain:'Learn & Train',
+    navQuests:'Learning Quests',
+    navAssessment:'Gamified Assessment',
+    navLabelAnalytics:'Analytics',
+    navLabelRewards:'Rewards',
+    topTabDemo:'Demo Platform',
+    topTabEmployee:'Employee',
+    topTabLearn:'Learn & Train',
+    heroEyebrow:'◆ Demo Platform · Employee Training Journey',
+    heroTitle:'Team ki <em>mastery</em> build karo.<br/>Ek dashboard me learning track karo.',
+    heroSub:'Ye demo platform dikhata hai ki employees training discover karte hain, levels clear karte hain, games khelte hain aur missions complete karte hain. Managers ko enrollment, completion aur competency growth ka live view milta hai.',
+    searchPlaceholder:'Quests, skills, teammates search karo…',
+    summaryTitle:'Page <em>Summary</em>',
+    summaryLine1:'1. Ye ek demo learning platform hai jahan employees role-based training journeys complete karte hain.',
+    summaryLine2:'2. Isme courses, levels, missions aur game mechanics combine hote hain engagement badhane ke liye.',
+    summaryLine3:'3. Assessment module Duolingo-style skill progression deta hai.',
+    summaryLine4:'4. Managers ek jagah completion, accuracy, mastery aur competency growth track kar sakte hain.',
+    summaryLine5:'5. Dashboard ka focus practical workplace capability build karna hai, sirf content consume karna nahi.'
   }
 };
+
+const textNodeStore = new Map();
+const placeholderStore = new Map();
+const phraseMapHi = {
+  'Demo Platform':'डेमो प्लेटफॉर्म',
+  'Employee':'कर्मचारी',
+  'Learn & Train':'सीखें और प्रशिक्षण',
+  'Learning Quests':'लर्निंग क्वेस्ट्स',
+  'Gamified Assessment':'गेमिफाइड असेसमेंट',
+  'Leaderboard':'लीडरबोर्ड',
+  'My Profile':'मेरा प्रोफाइल',
+  'Performance':'परफॉर्मेंस',
+  'Skill Matrix':'स्किल मैट्रिक्स',
+  'Badges & Titles':'बैज और टाइटल्स',
+  'Search quests, skills, teammates…':'क्वेस्ट्स, स्किल्स, टीममेट्स खोजें…',
+  'Page Summary':'पेज सारांश',
+  'Answer to continue':'आगे बढ़ने के लिए उत्तर दें',
+  'Next Question →':'अगला प्रश्न →',
+  'Explain my answer':'मेरा उत्तर समझाएं',
+  'Question':'प्रश्न',
+  'Completed':'पूर्ण',
+  'In Progress':'प्रगति में',
+  'Locked':'लॉक्ड',
+  'Correct reasoning':'सही तर्क',
+  'Try again logic reviewed':'दोबारा प्रयास करें, तर्क देखें',
+  'Language switched to English':'भाषा अंग्रेजी में बदल दी गई',
+  'Learning paths opened':'लर्निंग पाथ्स खोले गए',
+  'Navigated to Learning Quests':'लर्निंग क्वेस्ट्स पर नेविगेट किया गया'
+};
+
+const wordMapHi = {
+  'Main':'मुख्य','Analytics':'एनालिटिक्स','Rewards':'रिवॉर्ड्स','Active':'सक्रिय',
+  'Learners':'लर्नर्स','Courses':'कोर्स','Levels':'लेवल','Games':'गेम्स','Missions':'मिशन',
+  'Questions':'प्रश्न','Accuracy':'सटीकता','Streak':'स्ट्रीक','Skill':'स्किल','Level':'लेवल',
+  'Assessment':'असेसमेंट','Training':'प्रशिक्षण','Dashboard':'डैशबोर्ड','Summary':'सारांश',
+  'Progress':'प्रगति','Completed':'पूर्ण','Employee':'कर्मचारी','Question':'प्रश्न',
+  'Correct':'सही','Incorrect':'गलत','Unlocked':'अनलॉक','Continue':'जारी रखें',
+  'Start':'शुरू करें','View':'देखें','All':'सभी','week':'सप्ताह','month':'महीना',
+  'today':'आज','Live':'लाइव','Skills':'स्किल्स','Course':'कोर्स','Track':'ट्रैक',
+  'Status':'स्थिति','Mission':'मिशन','Board':'बोर्ड','Role':'भूमिका','Manager':'प्रबंधक'
+};
+
+const phraseMapHinglish = {
+  'Search quests, skills, teammates…':'Quests, skills, teammates search karo…',
+  'Page Summary':'Page Summary',
+  'Answer to continue':'Answer do aur continue karo',
+  'Next Question →':'Next Question →',
+  'Explain my answer':'Mera answer explain karo',
+  'Correct reasoning':'Sahi reasoning',
+  'Try again logic reviewed':'Dobara try karo, logic review hua',
+  'Language switched to English':'Language English me switch ho gayi',
+  'Learning paths opened':'Learning paths open ho gaye',
+  'Navigated to Learning Quests':'Learning Quests page par aa gaye'
+};
+
+const wordMapHinglish = {
+  'Main':'Main','Analytics':'Analytics','Rewards':'Rewards','Active':'Active',
+  'Learners':'Learners','Courses':'Courses','Levels':'Levels','Games':'Games','Missions':'Missions',
+  'Questions':'Questions','Accuracy':'Accuracy','Streak':'Streak','Skill':'Skill','Level':'Level',
+  'Assessment':'Assessment','Training':'Training','Dashboard':'Dashboard','Summary':'Summary',
+  'Progress':'Progress','Completed':'Completed','Employee':'Employee','Correct':'Sahi','Incorrect':'Galat',
+  'Unlocked':'Unlock hua','Continue':'Continue karo','Start':'Start karo','View':'View karo',
+  'today':'aaj','week':'week','month':'month','Track':'Track','Status':'Status','Role':'Role',
+  'Manager':'Manager','Question':'Question','Score':'Score','Mission':'Mission','board':'board'
+};
+
+function shouldSkipTextNode(node){
+  const parent = node.parentElement;
+  if(!parent) return true;
+  if(parent.closest('script,style,noscript,code,pre,.kbd')) return true;
+  if(parent.closest('#langToggle')) return true;
+  return false;
+}
+
+function collectTranslatableNodes(){
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while((node = walker.nextNode())){
+    const txt = node.textContent;
+    if(!txt || !txt.trim()) continue;
+    if(shouldSkipTextNode(node)) continue;
+    if(!textNodeStore.has(node)) textNodeStore.set(node, txt);
+  }
+  document.querySelectorAll('[placeholder]').forEach(el=>{
+    if(!placeholderStore.has(el)) placeholderStore.set(el, el.getAttribute('placeholder') || '');
+  });
+}
+
+function translateTextToHindi(text){
+  if(!text || !/[A-Za-z]/.test(text)) return text;
+  const trimmed = text.trim();
+  if(phraseMapHi[trimmed]){
+    return text.replace(trimmed, phraseMapHi[trimmed]);
+  }
+  let out = text;
+  Object.entries(wordMapHi).forEach(([en, hi])=>{
+    out = out.replace(new RegExp(`\\b${en}\\b`, 'gi'), hi);
+  });
+  return out;
+}
+
+function translateTextToHinglish(text){
+  if(!text || !/[A-Za-z]/.test(text)) return text;
+  const trimmed = text.trim();
+  if(phraseMapHinglish[trimmed]){
+    return text.replace(trimmed, phraseMapHinglish[trimmed]);
+  }
+  let out = text;
+  Object.entries(wordMapHinglish).forEach(([en, hi])=>{
+    out = out.replace(new RegExp(`\\b${en}\\b`, 'gi'), hi);
+  });
+  return out;
+}
+
+function applyAutoDomTranslation(lang){
+  collectTranslatableNodes();
+  if(lang === 'en'){
+    textNodeStore.forEach((original, node)=>{
+      if(node && node.parentNode) node.textContent = original;
+    });
+    placeholderStore.forEach((original, el)=>{
+      if(el && el.isConnected) el.setAttribute('placeholder', original);
+    });
+    return;
+  }
+  const translator = lang === 'hi' ? translateTextToHindi : translateTextToHinglish;
+  textNodeStore.forEach((original, node)=>{
+    if(node && node.parentNode) node.textContent = translator(original);
+  });
+  placeholderStore.forEach((original, el)=>{
+    if(el && el.isConnected) el.setAttribute('placeholder', translator(original));
+  });
+}
 
 function applyLanguage(lang){
   currentLang = lang;
@@ -1581,6 +1738,7 @@ function applyLanguage(lang){
   document.querySelectorAll('#langToggle button').forEach(b=>b.classList.remove('active'));
   const activeBtn = document.querySelector(`#langToggle button[data-lang="${lang}"]`);
   if(activeBtn) activeBtn.classList.add('active');
+  applyAutoDomTranslation(lang);
 }
 
 const assessmentProgram = {
@@ -1872,6 +2030,7 @@ function openDrawer(title, html){
   drawerTitle.textContent = title;
   drawerBody.innerHTML = html;
   actionDrawer.classList.add('open');
+  if(currentLang !== 'en') applyAutoDomTranslation(currentLang);
 }
 
 function closeDrawer(){
@@ -1879,7 +2038,8 @@ function closeDrawer(){
 }
 
 function showToast(message){
-  actionToast.textContent = message;
+  const translator = currentLang === 'hi' ? translateTextToHindi : translateTextToHinglish;
+  actionToast.textContent = currentLang === 'en' ? message : translator(message);
   actionToast.classList.add('show');
   window.clearTimeout(showToast._t);
   showToast._t = window.setTimeout(()=>actionToast.classList.remove('show'), 1600);
@@ -2018,6 +2178,8 @@ function renderAssessmentExperience(){
     if(label) label.textContent = `${pct}%`;
     if(bar) bar.style.width = `${pct}%`;
   });
+
+  if(currentLang !== 'en') applyAutoDomTranslation(currentLang);
 }
 
 function selectAssessmentChoice(choiceIndex){
@@ -2115,7 +2277,22 @@ function handleButtonAction(btn){
 
   if(btn.dataset.lang){
     applyLanguage(btn.dataset.lang);
-    showToast(btn.dataset.lang === 'hi' ? 'भाषा हिंदी में बदल दी गई' : 'Language switched to English');
+    if(btn.dataset.lang === 'hi') showToast('भाषा हिंदी में बदल दी गई');
+    else if(btn.dataset.lang === 'hinglish') showToast('Language Hinglish me switch ho gayi');
+    else showToast('Language switched to English');
+    return;
+  }
+
+  if(btn.id === 'topTabDemo'){
+    activateView('overview');
+    return;
+  }
+  if(btn.id === 'topTabEmployee'){
+    activateView('employee');
+    return;
+  }
+  if(btn.id === 'topTabLearn'){
+    activateView('learntrain');
     return;
   }
 

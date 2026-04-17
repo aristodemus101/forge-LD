@@ -465,6 +465,9 @@
   .learning-tile p{font-size:12px;color:var(--ink-2);line-height:1.5}
   .learning-tile strong{font-family:'Fraunces',serif;font-size:28px;color:var(--ink-0);display:block;margin-bottom:6px}
 
+  .summary-lines p{font-size:13px;color:var(--ink-2);line-height:1.65;margin-bottom:6px}
+  .summary-lines p:last-child{margin-bottom:0}
+
   .research-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   .research-item{padding:12px;border:1px solid var(--line-soft);border-radius:10px;background:var(--bg-1)}
   .research-item h4{font-size:12px;color:var(--ink-1);margin-bottom:5px}
@@ -533,26 +536,26 @@
       </div>
     </div>
 
-    <div class="nav-label">Main</div>
+    <div class="nav-label" id="navLabelMain">Main</div>
     <div class="nav-item active" data-view="overview">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      Demo Platform
+      <span id="navOverview">Demo Platform</span>
     </div>
     <div class="nav-item" data-view="employee">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0114 0v1"/></svg>
-      Employee
+      <span id="navEmployee">Employee</span>
     </div>
     <div class="nav-item" data-view="learntrain">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l9 4.5-9 4.5L3 7.5z"/><path d="M7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/></svg>
-      Learn &amp; Train
+      <span id="navLearnTrain">Learn &amp; Train</span>
     </div>
     <div class="nav-item" data-view="quests">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z"/></svg>
-      Learning Quests<span class="nav-badge">42</span>
+      <span id="navQuests">Learning Quests</span><span class="nav-badge">42</span>
     </div>
     <div class="nav-item" data-view="assessment">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-      Gamified Assessment
+      <span id="navAssessment">Gamified Assessment</span>
     </div>
     <div class="nav-item" data-view="leaderboard">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 21h8M12 17v4M7 4h10M17 4v6a5 5 0 01-10 0V4"/><path d="M5 4H3v3a3 3 0 003 3M19 4h2v3a3 3 0 01-3 3"/></svg>
@@ -563,7 +566,7 @@
       My Profile
     </div>
 
-    <div class="nav-label">Analytics</div>
+    <div class="nav-label" id="navLabelAnalytics">Analytics</div>
     <div class="nav-item" data-view="analytics">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 6-6"/></svg>
       Performance
@@ -573,7 +576,7 @@
       Skill Matrix
     </div>
 
-    <div class="nav-label">Rewards</div>
+    <div class="nav-label" id="navLabelRewards">Rewards</div>
     <div class="nav-item" data-view="badges">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="6"/><path d="M15 13l2 8-5-3-5 3 2-8"/></svg>
       Badges & Titles
@@ -596,14 +599,18 @@
     <div class="topbar">
       <div class="search">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input placeholder="Search quests, skills, teammates…" />
+        <input id="searchInput" placeholder="Search quests, skills, teammates…" />
         <span class="kbd">⌘K</span>
       </div>
       <div class="topbar-right">
+        <div class="segment" id="langToggle">
+          <button data-lang="en" class="active">English</button>
+          <button data-lang="hi">Hindi</button>
+        </div>
         <div class="segment">
-          <button class="active">Demo Platform</button>
-          <button>Employee</button>
-          <button>Learn &amp; Train</button>
+          <button class="active" id="topTabDemo">Demo Platform</button>
+          <button id="topTabEmployee">Employee</button>
+          <button id="topTabLearn">Learn &amp; Train</button>
         </div>
         <div class="icon-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
@@ -620,14 +627,27 @@
 
       <!-- HERO -->
       <div class="hero">
-        <div class="hero-eyebrow">◆ Demo Platform · Employee Training Experience</div>
-        <h1 class="hero-title">Build workforce <em>mastery</em>.<br/>Track learning in one dashboard.</h1>
-        <p class="hero-sub">This demo platform shows how employees can discover training, progress through levels, play games, and complete missions. Managers get live visibility into enrollment, completion, and competency growth.</p>
+        <div class="hero-eyebrow" id="heroEyebrow">◆ Demo Platform · Employee Training Experience</div>
+        <h1 class="hero-title" id="heroTitle">Build workforce <em>mastery</em>.<br/>Track learning in one dashboard.</h1>
+        <p class="hero-sub" id="heroSub">This demo platform shows how employees can discover training, progress through levels, play games, and complete missions. Managers get live visibility into enrollment, completion, and competency growth.</p>
         <div class="hero-stats">
           <div class="hero-stat"><strong>38,412</strong><span>Active Learners</span></div>
           <div class="hero-stat"><strong>1,247</strong><span>Quests Live</span></div>
           <div class="hero-stat"><strong>92.4%</strong><span>Engagement Rate</span></div>
           <div class="hero-stat"><strong>4.6M</strong><span>XP Earned YTD</span></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:20px">
+        <div class="panel-header">
+          <div class="panel-title" id="summaryTitle">Page <em>Summary</em></div>
+        </div>
+        <div class="summary-lines">
+          <p id="summaryLine1">1. This is a demo learning platform for employees to complete role-based training journeys.</p>
+          <p id="summaryLine2">2. It combines courses, levels, missions, and game mechanics to improve engagement.</p>
+          <p id="summaryLine3">3. The assessment module provides skill-wise progression similar to Duolingo.</p>
+          <p id="summaryLine4">4. Managers can track completion, accuracy, mastery, and competency growth in one place.</p>
+          <p id="summaryLine5">5. The dashboard is designed for practical workplace capability building, not just content consumption.</p>
         </div>
       </div>
 
@@ -1497,6 +1517,71 @@ const actionDrawer = document.getElementById('actionDrawer');
 const drawerTitle = document.getElementById('drawerTitle');
 const drawerBody = document.getElementById('drawerBody');
 const actionToast = document.getElementById('actionToast');
+let currentLang = 'en';
+
+const i18n = {
+  en:{
+    navLabelMain:'Main',
+    navOverview:'Demo Platform',
+    navEmployee:'Employee',
+    navLearnTrain:'Learn & Train',
+    navQuests:'Learning Quests',
+    navAssessment:'Gamified Assessment',
+    navLabelAnalytics:'Analytics',
+    navLabelRewards:'Rewards',
+    topTabDemo:'Demo Platform',
+    topTabEmployee:'Employee',
+    topTabLearn:'Learn & Train',
+    heroEyebrow:'◆ Demo Platform · Employee Training Experience',
+    heroTitle:'Build workforce <em>mastery</em>.<br/>Track learning in one dashboard.',
+    heroSub:'This demo platform shows how employees can discover training, progress through levels, play games, and complete missions. Managers get live visibility into enrollment, completion, and competency growth.',
+    searchPlaceholder:'Search quests, skills, teammates…',
+    summaryTitle:'Page <em>Summary</em>',
+    summaryLine1:'1. This is a demo learning platform for employees to complete role-based training journeys.',
+    summaryLine2:'2. It combines courses, levels, missions, and game mechanics to improve engagement.',
+    summaryLine3:'3. The assessment module provides skill-wise progression similar to Duolingo.',
+    summaryLine4:'4. Managers can track completion, accuracy, mastery, and competency growth in one place.',
+    summaryLine5:'5. The dashboard is designed for practical workplace capability building, not just content consumption.'
+  },
+  hi:{
+    navLabelMain:'मुख्य',
+    navOverview:'डेमो प्लेटफॉर्म',
+    navEmployee:'कर्मचारी',
+    navLearnTrain:'सीखें और प्रशिक्षण',
+    navQuests:'लर्निंग क्वेस्ट्स',
+    navAssessment:'गेमिफाइड असेसमेंट',
+    navLabelAnalytics:'एनालिटिक्स',
+    navLabelRewards:'रिवॉर्ड्स',
+    topTabDemo:'डेमो प्लेटफॉर्म',
+    topTabEmployee:'कर्मचारी',
+    topTabLearn:'सीखें और प्रशिक्षण',
+    heroEyebrow:'◆ डेमो प्लेटफॉर्म · कर्मचारी प्रशिक्षण अनुभव',
+    heroTitle:'वर्कफोर्स <em>मास्टरी</em> बनाएं।<br/>एक डैशबोर्ड में सीखने की प्रगति ट्रैक करें।',
+    heroSub:'यह डेमो प्लेटफॉर्म दिखाता है कि कर्मचारी प्रशिक्षण खोज सकते हैं, लेवल बढ़ा सकते हैं, गेम खेल सकते हैं और मिशन पूरे कर सकते हैं। मैनेजर्स को नामांकन, पूर्णता और कौशल-विकास का लाइव दृश्य मिलता है।',
+    searchPlaceholder:'क्वेस्ट्स, स्किल्स, टीममेट्स खोजें…',
+    summaryTitle:'पेज <em>सारांश</em>',
+    summaryLine1:'1. यह कर्मचारियों के लिए भूमिका-आधारित प्रशिक्षण यात्राओं वाला डेमो लर्निंग प्लेटफॉर्म है।',
+    summaryLine2:'2. यह एंगेजमेंट बढ़ाने के लिए कोर्स, लेवल, मिशन और गेम मैकेनिक्स को जोड़ता है।',
+    summaryLine3:'3. असेसमेंट मॉड्यूल Duolingo जैसी स्किल-वाइज प्रोग्रेशन देता है।',
+    summaryLine4:'4. मैनेजर एक ही जगह पर पूर्णता, सटीकता, मास्टरी और कौशल-विकास ट्रैक कर सकते हैं।',
+    summaryLine5:'5. यह डैशबोर्ड सिर्फ कंटेंट देखने के लिए नहीं, बल्कि कार्यस्थल क्षमता निर्माण के लिए बनाया गया है।'
+  }
+};
+
+function applyLanguage(lang){
+  currentLang = lang;
+  const t = i18n[lang] || i18n.en;
+  Object.keys(t).forEach(key=>{
+    const el = document.getElementById(key);
+    if(el) el.innerHTML = t[key];
+  });
+  const searchInput = document.getElementById('searchInput');
+  if(searchInput) searchInput.placeholder = t.searchPlaceholder;
+
+  document.querySelectorAll('#langToggle button').forEach(b=>b.classList.remove('active'));
+  const activeBtn = document.querySelector(`#langToggle button[data-lang="${lang}"]`);
+  if(activeBtn) activeBtn.classList.add('active');
+}
 
 const assessmentProgram = {
   skills:[
@@ -2028,6 +2113,12 @@ function handleButtonAction(btn){
   const label = btn.textContent.replace(/\s+/g,' ').trim();
   const low = label.toLowerCase();
 
+  if(btn.dataset.lang){
+    applyLanguage(btn.dataset.lang);
+    showToast(btn.dataset.lang === 'hi' ? 'भाषा हिंदी में बदल दी गई' : 'Language switched to English');
+    return;
+  }
+
   if(btn.dataset.assessChoice){
     selectAssessmentChoice(Number(btn.dataset.assessChoice));
     return;
@@ -2141,6 +2232,7 @@ const GOOD = '#4ade80';
 
 renderResearchPanels();
 renderAssessmentExperience();
+applyLanguage(currentLang);
 
 document.getElementById('closeDrawerBtn')?.addEventListener('click', closeDrawer);
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeDrawer(); });
